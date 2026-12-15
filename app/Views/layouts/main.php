@@ -1,0 +1,98 @@
+<?php
+/** @var string $content */
+$user = auth();
+$pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : config('app.name');
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= e($pageTitle) ?></title>
+    <meta name="description" content="Alumni association of the Department of Physics, Shahjalal University of Science and Technology (SUST).">
+    <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="<?= url('/') ?>">
+            <img src="<?= asset('img/logo.svg') ?>" alt="" width="40" height="40">
+            <span><strong>SUST Physics</strong><small>Alumni Association</small></span>
+        </a>
+        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" data-nav-toggle>
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="main-nav" data-nav>
+            <a href="<?= url('/') ?>"<?= nav_active('/') ?>>Home</a>
+            <a href="<?= url('/about') ?>"<?= nav_active('/about') ?>>About</a>
+            <a href="<?= url('/committee') ?>"<?= nav_active('/committee') ?>>Committee</a>
+            <a href="<?= url('/events') ?>"<?= nav_active('/events') ?>>Events</a>
+            <a href="<?= url('/news') ?>"<?= nav_active('/news') ?>>News</a>
+            <a href="<?= url('/jobs') ?>"<?= nav_active('/jobs') ?>>Jobs</a>
+            <a href="<?= url('/directory') ?>"<?= nav_active('/directory') ?>>Directory</a>
+            <a href="<?= url('/donate') ?>"<?= nav_active('/donate') ?>>Donate</a>
+            <span class="nav-sep"></span>
+            <?php if ($user): ?>
+                <?php if ($user['role'] === 'admin'): ?>
+                    <a href="<?= url('/admin') ?>"<?= nav_active('/admin') ?>>Admin</a>
+                <?php endif; ?>
+                <a href="<?= url('/account') ?>"<?= nav_active('/account') ?>>My account</a>
+                <form method="post" action="<?= url('/logout') ?>" class="inline-form">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="link-button">Log out</button>
+                </form>
+            <?php else: ?>
+                <a href="<?= url('/login') ?>"<?= nav_active('/login') ?>>Log in</a>
+                <a href="<?= url('/register') ?>" class="btn btn-sm btn-accent">Join</a>
+            <?php endif; ?>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <?php App\Core\View::partial('flash'); ?>
+    <?= $content ?>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div>
+            <div class="brand brand-footer">
+                <img src="<?= asset('img/logo.svg') ?>" alt="" width="36" height="36">
+                <span><strong>SUST Physics</strong><small>Alumni Association</small></span>
+            </div>
+            <p class="muted">Connecting graduates of the Department of Physics, Shahjalal University of Science and Technology, Sylhet.</p>
+        </div>
+        <div>
+            <h4>Explore</h4>
+            <a href="<?= url('/events') ?>">Events</a>
+            <a href="<?= url('/news') ?>">News</a>
+            <a href="<?= url('/jobs') ?>">Job board</a>
+            <a href="<?= url('/committee') ?>">Executive committee</a>
+        </div>
+        <div>
+            <h4>Members</h4>
+            <a href="<?= url('/register') ?>">Become a member</a>
+            <a href="<?= url('/directory') ?>">Alumni directory</a>
+            <a href="<?= url('/donate') ?>">Donate</a>
+            <a href="<?= url('/contact') ?>">Contact us</a>
+        </div>
+        <div>
+            <h4>Contact</h4>
+            <p class="muted"><?= e(App\Core\Settings::get('contact_address')) ?></p>
+            <?php if ($email = App\Core\Settings::get('contact_email')): ?>
+                <a href="mailto:<?= e($email) ?>"><?= e($email) ?></a>
+            <?php endif; ?>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        &copy; <?= date('Y') ?> SUST Physics Alumni Association
+    </div>
+</footer>
+<script src="<?= asset('js/app.js') ?>" defer></script>
+</body>
+</html>

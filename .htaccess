@@ -1,0 +1,9 @@
+# If your (sub)domain's document root is this folder instead of public/,
+# this sends every request into public/ and blocks access to app/, database/ and storage/.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|database|storage|bin)(/|$) - [F,L]
+    RewriteRule ^(\.git|README\.md) - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

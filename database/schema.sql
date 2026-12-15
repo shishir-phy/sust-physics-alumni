@@ -1,0 +1,247 @@
+-- SUST Physics Alumni Association: database schema (MySQL 5.7+ / MariaDB 10.3+)
+-- Import through cPanel > phpMyAdmin > Import, into an empty database.
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ---------------------------------------------------------------
+-- Members and accounts
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS users (
+    id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    email              VARCHAR(190) NOT NULL UNIQUE,
+    password_hash      VARCHAR(255) NOT NULL,
+    full_name          VARCHAR(150) NOT NULL,
+    phone              VARCHAR(30)  NULL,
+    -- member: regular alumni; executive: committee members who manage content; admin: full access
+    role               ENUM('member','executive','admin') NOT NULL DEFAULT 'member',
+    -- pending: waiting for admin approval; active: approved; rejected; suspended
+    status             ENUM('pending','active','rejected','suspended') NOT NULL DEFAULT 'pending',
+    email_verified_at  DATETIME NULL,
+
+    -- Academic details
+    student_id         VARCHAR(30)  NULL,            -- SUST registration number
+    session            VARCHAR(20)  NOT NULL,        -- e.g. 2010-11
+    degree             ENUM('BSc','MSc','MS','PhD') NOT NULL DEFAULT 'BSc',
+    graduation_year    SMALLINT UNSIGNED NULL,
+
+    -- Current details
+    country            VARCHAR(80)  NULL,
+    city               VARCHAR(80)  NULL,
+    organization       VARCHAR(150) NULL,
+    designation        VARCHAR(150) NULL,
+    profession         VARCHAR(80)  NULL,            -- Academia, Industry, Government, ...
+    bio                TEXT NULL,
+    photo              VARCHAR(255) NULL,
+    linkedin_url       VARCHAR(255) NULL,
+
+    -- Privacy (directory is members-only; these control what other members see)
+    show_in_directory  TINYINT(1) NOT NULL DEFAULT 1,
+    show_email         TINYINT(1) NOT NULL DEFAULT 0,
+    show_phone         TINYINT(1) NOT NULL DEFAULT 0,
+
+    -- Membership
+    membership_type    ENUM('general','life') NOT NULL DEFAULT 'general',
+    membership_expires DATE NULL,                    -- NULL for life members
+    approved_by        INT UNSIGNED NULL,
+    approved_at        DATETIME NULL,
+    admin_note         VARCHAR(255) NULL,
+
+    last_login_at      DATETIME NULL,
+    created_at         DATETIME NOT NULL,
+    updated_at         DATETIME NULL,
+
+    KEY idx_users_status (status),
+    KEY idx_users_session (session),
+    KEY idx_users_country (country)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_tokens (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id     INT UNSIGNED NOT NULL,
+    type        ENUM('verify','reset') NOT NULL,
+    token_hash  CHAR(64) NOT NULL UNIQUE,
+    expires_at  DATETIME NOT NULL,
+    created_at  DATETIME NOT NULL,
+    KEY idx_tokens_user (user_id, type),
+    CONSTRAINT fk_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    email         VARCHAR(190) NOT NULL,
+    ip            VARCHAR(45)  NOT NULL,
+    attempted_at  DATETIME NOT NULL,
+    KEY idx_attempts (email, ip, attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------
+-- Executive committee
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS committee_members (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id     INT UNSIGNED NULL,                   -- link to a member account, if any
+    name        VARCHAR(150) NOT NULL,
+    position    VARCHAR(100) NOT NULL,               -- President, General Secretary, ...
+    term        VARCHAR(20)  NOT NULL,               -- e.g. 2025-2027
+    session     VARCHAR(20)  NULL,
+    photo       VARCHAR(255) NULL,
+    email       VARCHAR(190) NULL,
+    phone       VARCHAR(30)  NULL,
+    sort_order  INT NOT NULL DEFAULT 0,
+    is_current  TINYINT(1) NOT NULL DEFAULT 1,
+    created_at  DATETIME NOT NULL,
+    KEY idx_committee_current (is_current, sort_order),
+    CONSTRAINT fk_committee_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------
+-- News
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS news (
+    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title         VARCHAR(200) NOT NULL,
+    slug          VARCHAR(220) NOT NULL UNIQUE,
+    summary       VARCHAR(400) NULL,
+    body          MEDIUMTEXT NOT NULL,
+    cover_image   VARCHAR(255) NULL,
+    author_id     INT UNSIGNED NULL,
+    status        ENUM('draft','published') NOT NULL DEFAULT 'draft',
+    published_at  DATETIME NULL,
+    created_at    DATETIME NOT NULL,
+    updated_at    DATETIME NULL,
+    KEY idx_news_pub (status, published_at),
+    CONSTRAINT fk_news_author FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------
+-- Events and RSVPs
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS events (
+    id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title          VARCHAR(200) NOT NULL,
+    slug           VARCHAR(220) NOT NULL UNIQUE,
+    summary        VARCHAR(400) NULL,
+    description    MEDIUMTEXT NOT NULL,
+    venue          VARCHAR(255) NULL,
+    starts_at      DATETIME NOT NULL,
+    ends_at        DATETIME NULL,
+    cover_image    VARCHAR(255) NULL,
+    fee            DECIMAL(10,2) NOT NULL DEFAULT 0,   -- per member, BDT; 0 = free
+    guest_fee      DECIMAL(10,2) NOT NULL DEFAULT 0,   -- per guest, BDT
+    max_guests     TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    capacity       INT UNSIGNED NULL,                  -- NULL = unlimited
+    rsvp_deadline  DATETIME NULL,
+    members_only   TINYINT(1) NOT NULL DEFAULT 1,
+    status         ENUM('draft','published','cancelled') NOT NULL DEFAULT 'draft',
+    created_by     INT UNSIGNED NULL,
+    created_at     DATETIME NOT NULL,
+    updated_at     DATETIME NULL,
+    KEY idx_events_pub (status, starts_at),
+    CONSTRAINT fk_events_creator FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS event_registrations (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    event_id    INT UNSIGNED NOT NULL,
+    user_id     INT UNSIGNED NOT NULL,
+    guests      TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    -- free events go straight to confirmed; paid ones wait for an approved payment
+    status      ENUM('awaiting_payment','payment_submitted','confirmed','cancelled') NOT NULL,
+    amount_due  DECIMAL(10,2) NOT NULL DEFAULT 0,
+    note        VARCHAR(255) NULL,
+    created_at  DATETIME NOT NULL,
+    updated_at  DATETIME NULL,
+    UNIQUE KEY uq_event_user (event_id, user_id),
+    CONSTRAINT fk_reg_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+    CONSTRAINT fk_reg_user  FOREIGN KEY (user_id)  REFERENCES users(id)  ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------
+-- Job board
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS jobs (
+    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    posted_by     INT UNSIGNED NULL,
+    title         VARCHAR(200) NOT NULL,
+    organization  VARCHAR(150) NOT NULL,
+    location      VARCHAR(150) NULL,
+    job_type      ENUM('Full-time','Part-time','Contract','Internship','PhD/Postdoc','Scholarship','Other') NOT NULL DEFAULT 'Full-time',
+    description   MEDIUMTEXT NOT NULL,
+    apply_url     VARCHAR(255) NULL,
+    apply_email   VARCHAR(190) NULL,
+    deadline      DATE NULL,
+    -- member posts wait for approval; executive/admin posts go live directly
+    status        ENUM('pending','approved','rejected','closed') NOT NULL DEFAULT 'pending',
+    created_at    DATETIME NOT NULL,
+    updated_at    DATETIME NULL,
+    KEY idx_jobs_status (status, deadline),
+    CONSTRAINT fk_jobs_user FOREIGN KEY (posted_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------
+-- Payments (bank transfer + admin verification, used for every money flow)
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS bank_accounts (
+    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    bank_name       VARCHAR(120) NOT NULL,
+    account_name    VARCHAR(150) NOT NULL,
+    account_number  VARCHAR(60)  NOT NULL,
+    branch          VARCHAR(120) NULL,
+    routing_number  VARCHAR(30)  NULL,
+    swift_code      VARCHAR(20)  NULL,
+    instructions    VARCHAR(500) NULL,
+    is_active       TINYINT(1) NOT NULL DEFAULT 1,
+    sort_order      INT NOT NULL DEFAULT 0,
+    created_at      DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS payments (
+    id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id          INT UNSIGNED NULL,
+    -- what the money is for; reference_id points to e.g. the event_registrations row
+    purpose          ENUM('registration','annual_fee','life_membership','event','donation','other') NOT NULL,
+    reference_id     INT UNSIGNED NULL,
+    amount           DECIMAL(12,2) NOT NULL,
+    currency         CHAR(3) NOT NULL DEFAULT 'BDT',
+    bank_account_id  INT UNSIGNED NULL,               -- which of our accounts it was sent to
+    sender_name      VARCHAR(150) NOT NULL,
+    sender_bank      VARCHAR(120) NULL,
+    sender_account   VARCHAR(60)  NULL,
+    transaction_ref  VARCHAR(100) NOT NULL,
+    transfer_date    DATE NOT NULL,
+    receipt_path     VARCHAR(255) NULL,
+    member_note      VARCHAR(500) NULL,
+    -- donations only
+    donor_display    ENUM('name','anonymous') NULL,
+    status           ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+    reviewed_by      INT UNSIGNED NULL,
+    reviewed_at      DATETIME NULL,
+    admin_note       VARCHAR(500) NULL,
+    created_at       DATETIME NOT NULL,
+    KEY idx_pay_status (status, created_at),
+    KEY idx_pay_user (user_id),
+    KEY idx_pay_purpose (purpose, reference_id),
+    CONSTRAINT fk_pay_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT fk_pay_bank FOREIGN KEY (bank_account_id) REFERENCES bank_accounts(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------
+-- Site settings (fees, contact details, etc.)
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS settings (
+    `key`    VARCHAR(80) PRIMARY KEY,
+    `value`  TEXT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO settings (`key`, `value`) VALUES
+    ('registration_fee',      '500'),
+    ('annual_fee',            '500'),
+    ('life_membership_fee',   '10000'),
+    ('contact_email',         'info@sustphysicsalumni.org'),
+    ('contact_phone',         ''),
+    ('contact_address',       'Department of Physics, Shahjalal University of Science and Technology, Sylhet 3114, Bangladesh'),
+    ('facebook_url',          ''),
+    ('home_intro',            'A network of graduates of the Department of Physics, Shahjalal University of Science and Technology, connecting more than 1,200 alumni around the world.');
+
+SET FOREIGN_KEY_CHECKS = 1;

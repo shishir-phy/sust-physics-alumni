@@ -1,0 +1,41 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\DB;
+
+final class PageController
+{
+    public function home(): void
+    {
+        $stats = [
+            'members'   => (int) DB::value("SELECT COUNT(*) FROM users WHERE status = 'active'"),
+            'countries' => (int) DB::value("SELECT COUNT(DISTINCT country) FROM users WHERE status = 'active' AND country IS NOT NULL"),
+            'sessions'  => (int) DB::value("SELECT COUNT(DISTINCT session) FROM users WHERE status = 'active'"),
+        ];
+        $events = DB::all("SELECT * FROM events WHERE status = 'published' AND starts_at >= NOW() ORDER BY starts_at LIMIT 3");
+        $news = DB::all("SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC LIMIT 3");
+        view('pages/home', ['title' => null, 'stats' => $stats, 'events' => $events, 'news' => $news]);
+    }
+
+    public function about(): void
+    {
+        view('pages/about', ['title' => 'About us']);
+    }
+
+    public function contact(): void
+    {
+        view('pages/contact', ['title' => 'Contact']);
+    }
+
+    /** Placeholder for sections still being built. */
+    public function comingSoon(): void
+    {
+        $titles = [
+            '/committee' => 'Executive committee', '/events' => 'Events', '/news' => 'News',
+            '/jobs' => 'Job board', '/directory' => 'Alumni directory', '/donate' => 'Donate',
+        ];
+        view('pages/coming-soon', ['title' => $titles[current_path()] ?? 'Coming soon']);
+    }
+}
