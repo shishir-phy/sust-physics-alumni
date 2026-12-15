@@ -130,3 +130,74 @@ function abort(int $code = 404, string $message = ''): never
     view('errors/error', ['code' => $code, 'message' => $message, 'title' => (string) $code]);
     exit;
 }
+
+/** Approved member with a valid subscription (or an admin). */
+function is_member(): bool
+{
+    return App\Core\Membership::hasMemberAccess(auth());
+}
+
+/** EC member or admin: may post news and events and approve jobs. */
+function can_manage(): bool
+{
+    return App\Core\Membership::canManageContent(auth());
+}
+
+function money(float|int|string $amount): string
+{
+    return number_format((float) $amount, 0) . ' BDT';
+}
+
+/** Make a URL slug, unique in $table. */
+function make_slug(string $title, string $table, ?int $ignoreId = null): string
+{
+    $base = strtolower(trim((string) preg_replace('/[^A-Za-z0-9]+/', '-', $title), '-'));
+    $base = substr($base !== '' ? $base : 'item', 0, 180);
+    $slug = $base;
+    for ($i = 2; ; $i++) {
+        $exists = App\Core\DB::value(
+            "SELECT COUNT(*) FROM `$table` WHERE slug = ?" . ($ignoreId ? ' AND id <> ?' : ''),
+            $ignoreId ? [$slug, $ignoreId] : [$slug]
+        );
+        if (!$exists) {
+            return $slug;
+        }
+        $slug = $base . '-' . $i;
+    }
+}
+
+/**
+ * Turn plain text into safe HTML: paragraphs, line breaks, and clickable links.
+ * Used for news, event and job descriptions so editors don't need to write HTML.
+ */
+function format_text(?string $text): string
+{
+    $text = str_replace(["\r\n", "\r"], "\n", trim((string) $text));
+    if ($text === '') {
+        return '';
+    }
+    $html = '';
+    foreach (preg_split("/\n{2,}/", $text) as $para) {
+        $p = e($para);
+        $p = preg_replace('~(https?://[^\s<]+[^\s<.,;:!?)\]])~i', '<a href="$1" rel="noopener nofollow" target="_blank">$1</a>', $p);
+        $p = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $p);
+        $html .= '<p>' . nl2br($p, false) . "</p>\n";
+    }
+    return $html;
+}
+
+/** Pagination numbers for a query. */
+function paginate(int $total, int $perPage = 20): array
+{
+    $pages = max(1, (int) ceil($total / $perPage));
+    $page = min($pages, max(1, (int) ($_GET['page'] ?? 1)));
+    return ['page' => $page, 'pages' => $pages, 'offset' => ($page - 1) * $perPage, 'limit' => $perPage, 'total' => $total];
+}
+
+/** Current URL with some query parameters replaced. */
+function query_url(array $replace): string
+{
+    $q = array_merge($_GET, $replace);
+    $q = array_filter($q, fn ($v) => $v !== null && $v !== '');
+    return url(current_path()) . ($q ? '?' . http_build_query($q) : '');
+}

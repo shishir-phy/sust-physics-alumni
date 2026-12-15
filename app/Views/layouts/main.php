@@ -37,8 +37,8 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
             <a href="<?= url('/donate') ?>"<?= nav_active('/donate') ?>>Donate</a>
             <span class="nav-sep"></span>
             <?php if ($user): ?>
-                <?php if ($user['role'] === 'admin'): ?>
-                    <a href="<?= url('/admin') ?>"<?= nav_active('/admin') ?>>Admin</a>
+                <?php if (can_manage()): ?>
+                    <a href="<?= url('/admin') ?>"<?= nav_active('/admin') ?>><?= $user['role'] === 'admin' ? 'Admin' : 'EC panel' ?></a>
                 <?php endif; ?>
                 <a href="<?= url('/account') ?>"<?= nav_active('/account') ?>>My account</a>
                 <form method="post" action="<?= url('/logout') ?>" class="inline-form">
@@ -76,7 +76,8 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
         </div>
         <div>
             <h4>Members</h4>
-            <a href="<?= url('/register') ?>">Become a member</a>
+            <a href="<?= url('/membership') ?>">Membership &amp; fees</a>
+            <a href="<?= url('/register') ?>">Create an account</a>
             <a href="<?= url('/directory') ?>">Alumni directory</a>
             <a href="<?= url('/donate') ?>">Donate</a>
             <a href="<?= url('/contact') ?>">Contact us</a>

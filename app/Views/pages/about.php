@@ -16,7 +16,7 @@
             <li>Work with the department on academic and outreach activities.</li>
         </ul>
         <h2>Membership</h2>
-        <p>Every graduate of the Department of Physics (BSc, MSc or PhD) can join. Register on this website, confirm your email, and the committee will review your application.</p>
-        <p><a class="btn" href="<?= url('/register') ?>">Become a member</a></p>
+        <p>Every graduate of the Department of Physics (BSc, MSc or PhD) can join. Creating an account is free: register, confirm your email, and an admin approves it. A General (yearly) or Life membership then opens the alumni directory, the job board and event registration.</p>
+        <p><a class="btn" href="<?= url('/membership') ?>">Membership and fees</a></p>
     </div>
 </section>

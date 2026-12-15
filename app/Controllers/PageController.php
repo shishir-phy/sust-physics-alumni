@@ -32,10 +32,11 @@ final class PageController
     /** Placeholder for sections still being built. */
     public function comingSoon(): void
     {
-        $titles = [
-            '/committee' => 'Executive committee', '/events' => 'Events', '/news' => 'News',
-            '/jobs' => 'Job board', '/directory' => 'Alumni directory', '/donate' => 'Donate',
-        ];
-        view('pages/coming-soon', ['title' => $titles[current_path()] ?? 'Coming soon']);
+        view('pages/coming-soon', ['title' => current_path() === '/donate' ? 'Donate' : 'Coming soon']);
+    }
+
+    public function membership(): void
+    {
+        view('pages/membership', ['title' => 'Membership']);
     }
 }

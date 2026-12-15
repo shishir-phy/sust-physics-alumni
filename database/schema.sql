@@ -13,8 +13,8 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash      VARCHAR(255) NOT NULL,
     full_name          VARCHAR(150) NOT NULL,
     phone              VARCHAR(30)  NULL,
-    -- member: regular alumni; executive: committee members who manage content; admin: full access
-    role               ENUM('member','executive','admin') NOT NULL DEFAULT 'member',
+    -- admin: runs the site. EC (executive committee) status comes from committee_members, not from this column.
+    role               ENUM('member','admin') NOT NULL DEFAULT 'member',
     -- pending: waiting for admin approval; active: approved; rejected; suspended
     status             ENUM('pending','active','rejected','suspended') NOT NULL DEFAULT 'pending',
     email_verified_at  DATETIME NULL,
@@ -40,9 +40,10 @@ CREATE TABLE IF NOT EXISTS users (
     show_email         TINYINT(1) NOT NULL DEFAULT 0,
     show_phone         TINYINT(1) NOT NULL DEFAULT 0,
 
-    -- Membership
-    membership_type    ENUM('general','life') NOT NULL DEFAULT 'general',
-    membership_expires DATE NULL,                    -- NULL for life members
+    -- Subscription: none = guest; general = paid per calendar year; life = one-time
+    membership_type       ENUM('none','general','life') NOT NULL DEFAULT 'none',
+    membership_paid_until DATE NULL COMMENT '31 Dec of the last paid year (General only)',
+    membership_since      DATE NULL,
     approved_by        INT UNSIGNED NULL,
     approved_at        DATETIME NULL,
     admin_note         VARCHAR(255) NULL,
@@ -53,7 +54,8 @@ CREATE TABLE IF NOT EXISTS users (
 
     KEY idx_users_status (status),
     KEY idx_users_session (session),
-    KEY idx_users_country (country)
+    KEY idx_users_country (country),
+    KEY idx_users_membership (membership_type, membership_paid_until)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS user_tokens (
@@ -171,7 +173,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     apply_url     VARCHAR(255) NULL,
     apply_email   VARCHAR(190) NULL,
     deadline      DATE NULL,
-    -- member posts wait for approval; executive/admin posts go live directly
+    -- member posts wait for approval; EC/admin posts go live directly
     status        ENUM('pending','approved','rejected','closed') NOT NULL DEFAULT 'pending',
     created_at    DATETIME NOT NULL,
     updated_at    DATETIME NULL,
@@ -200,8 +202,11 @@ CREATE TABLE IF NOT EXISTS payments (
     id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id          INT UNSIGNED NULL,
     -- what the money is for; reference_id points to e.g. the event_registrations row
-    purpose          ENUM('registration','annual_fee','life_membership','event','donation','other') NOT NULL,
+    purpose          ENUM('annual_fee','life_membership','event','donation','other') NOT NULL,
     reference_id     INT UNSIGNED NULL,
+    years            TINYINT UNSIGNED NULL,           -- annual_fee: how many years paid
+    covers_from      SMALLINT UNSIGNED NULL,          -- annual_fee: years covered, set on approval
+    covers_to        SMALLINT UNSIGNED NULL,
     amount           DECIMAL(12,2) NOT NULL,
     currency         CHAR(3) NOT NULL DEFAULT 'BDT',
     bank_account_id  INT UNSIGNED NULL,               -- which of our accounts it was sent to
@@ -235,9 +240,10 @@ CREATE TABLE IF NOT EXISTS settings (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO settings (`key`, `value`) VALUES
-    ('registration_fee',      '500'),
-    ('annual_fee',            '500'),
+    ('annual_fee',            '1000'),
     ('life_membership_fee',   '10000'),
+    ('grace_until',           '01-31'),
+    ('next_year_from',        '11-01'),
     ('contact_email',         'info@sustphysicsalumni.org'),
     ('contact_phone',         ''),
     ('contact_address',       'Department of Physics, Shahjalal University of Science and Technology, Sylhet 3114, Bangladesh'),

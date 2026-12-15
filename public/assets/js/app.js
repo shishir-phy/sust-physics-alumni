@@ -21,3 +21,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// Event registration: live total when choosing guests.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form[data-fee]').forEach((form) => {
+        const sel = form.querySelector('[data-guests]');
+        const out = form.querySelector('[data-total]');
+        if (!sel || !out) return;
+        const fee = Number(form.dataset.fee), guestFee = Number(form.dataset.guestFee);
+        sel.addEventListener('change', () => {
+            out.textContent = (fee + Number(sel.value) * guestFee).toLocaleString('en-US') + ' BDT';
+        });
+    });
+});

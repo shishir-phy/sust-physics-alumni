@@ -1,6 +1,9 @@
 <?php
+use App\Core\Membership;
 $verified = $user['email_verified_at'] !== null;
 $active = $user['status'] === 'active';
+$mstate = Membership::state($user);
+$hasAccess = Membership::hasMemberAccess($user);
 $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
 ?>
 <section class="page-head">
@@ -12,9 +15,9 @@ $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
             <h1><?= e($user['full_name']) ?></h1>
             <p class="lead">Session <?= e($user['session']) ?> · <?= e($user['degree']) ?><?= $user['designation'] ? ' · ' . e($user['designation']) : '' ?><?= $user['organization'] ? ', ' . e($user['organization']) : '' ?></p>
             <p>
-                <?php if ($active): ?><span class="badge badge-success">Active member</span>
-                <?php else: ?><span class="badge badge-warning">Membership pending</span><?php endif; ?>
-                <?php if ($user['role'] !== 'member'): ?><span class="badge"><?= e(ucfirst($user['role'])) ?></span><?php endif; ?>
+                <?php if (!$active): ?><span class="badge badge-warning">Awaiting approval</span>
+                <?php else: ?><span class="badge <?= $mstate === Membership::LIFE ? 'badge-life' : ($hasAccess ? 'badge-success' : '') ?>"><?= e(Membership::label($user)) ?></span><?php endif; ?>
+                <?php if ($user['role'] === 'admin'): ?><span class="badge">Admin</span><?php endif; ?>
             </p>
         </div>
     </div>
@@ -38,12 +41,34 @@ $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
                         <?php endif; ?>
                     </li>
                     <li class="<?= $verified ? 'current' : '' ?>">
-                        Committee approval
+                        Account approval
                         <?php if ($verified): ?>
                             <p class="muted">Your application is with the committee. You’ll get an email once it’s approved. Meanwhile, completing your profile helps them recognise you.</p>
                         <?php endif; ?>
                     </li>
                 </ol>
+            </div>
+        <?php else: ?>
+            <div class="card membership-card">
+                <div>
+                    <h3>Membership: <?= e(Membership::label($user)) ?></h3>
+                    <p class="muted">
+                    <?php switch ($mstate):
+                        case Membership::LIFE: ?>Thank you for being a life member.<?php break;
+                        case Membership::ACTIVE: ?>Paid until <?= e(format_date($user['membership_paid_until'])) ?>.<?php break;
+                        case Membership::GRACE: ?>Your paid year has ended. Renew by <?= e(Membership::graceEnd(new DateTimeImmutable($user['membership_paid_until']))->format('j M Y')) ?> to keep access.<?php break;
+                        case Membership::EXPIRED: ?>Your membership expired on <?= e(format_date($user['membership_paid_until'])) ?>. Renew to use the directory, job board and event registration again.<?php break;
+                        default: ?>You have a free Guest account. Subscribe to use the alumni directory, job board and event registration.<?php
+                    endswitch; ?>
+                    </p>
+                </div>
+                <?php if ($mstate === Membership::GUEST): ?>
+                    <a class="btn btn-accent" href="<?= url('/membership') ?>">Subscribe</a>
+                <?php elseif ($mstate === Membership::EXPIRED || $mstate === Membership::GRACE): ?>
+                    <a class="btn btn-accent" href="<?= url('/membership') ?>">Renew</a>
+                <?php elseif ($mstate === Membership::ACTIVE): ?>
+                    <a class="btn" href="<?= url('/membership') ?>">Pay ahead or go Life</a>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 
@@ -56,7 +81,7 @@ $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
                 <h3>Change password</h3>
                 <p class="muted">Keep your account secure.</p>
             </a>
-            <?php if ($active): ?>
+            <?php if ($hasAccess): ?>
                 <a class="card" href="<?= url('/directory') ?>">
                     <h3>Alumni directory</h3>
                     <p class="muted">Find and contact fellow alumni.</p>
@@ -64,6 +89,16 @@ $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
                 <a class="card" href="<?= url('/events') ?>">
                     <h3>Events</h3>
                     <p class="muted">RSVP for reunions and seminars.</p>
+                </a>
+                <a class="card" href="<?= url('/jobs') ?>">
+                    <h3>Job board</h3>
+                    <p class="muted">Browse or share opportunities.</p>
+                </a>
+            <?php endif; ?>
+            <?php if (Membership::canManageContent($user)): ?>
+                <a class="card" href="<?= url('/admin') ?>">
+                    <h3><?= $user['role'] === 'admin' ? 'Admin panel' : 'EC dashboard' ?></h3>
+                    <p class="muted">Post news and events, review job posts.</p>
                 </a>
             <?php endif; ?>
         </div>

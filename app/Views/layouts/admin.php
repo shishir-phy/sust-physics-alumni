@@ -18,17 +18,19 @@ $user = auth();
     <aside class="admin-sidebar">
         <a class="brand" href="<?= url('/admin') ?>">
             <img src="<?= asset('img/logo.svg') ?>" alt="" width="34" height="34">
-            <span><strong>Admin</strong><small>SUST Physics Alumni</small></span>
+            <span><strong><?= $user['role'] === 'admin' ? 'Admin' : 'EC panel' ?></strong><small>SUST Physics Alumni</small></span>
         </a>
         <nav>
             <a href="<?= url('/admin') ?>"<?= current_path() === '/admin' ? ' class="active"' : '' ?>>Dashboard</a>
-            <a href="<?= url('/admin/members') ?>"<?= nav_active('/admin/members') ?>>Members</a>
-            <a href="<?= url('/admin/payments') ?>"<?= nav_active('/admin/payments') ?>>Payments</a>
-            <a href="<?= url('/admin/events') ?>"<?= nav_active('/admin/events') ?>>Events</a>
             <a href="<?= url('/admin/news') ?>"<?= nav_active('/admin/news') ?>>News</a>
+            <a href="<?= url('/admin/events') ?>"<?= nav_active('/admin/events') ?>>Events</a>
             <a href="<?= url('/admin/jobs') ?>"<?= nav_active('/admin/jobs') ?>>Jobs</a>
-            <a href="<?= url('/admin/committee') ?>"<?= nav_active('/admin/committee') ?>>Committee</a>
-            <a href="<?= url('/admin/settings') ?>"<?= nav_active('/admin/settings') ?>>Settings</a>
+            <?php if ($user['role'] === 'admin'): ?>
+                <a href="<?= url('/admin/members') ?>"<?= nav_active('/admin/members') ?>>Members</a>
+                <a href="<?= url('/admin/payments') ?>"<?= nav_active('/admin/payments') ?>>Payments</a>
+                <a href="<?= url('/admin/committee') ?>"<?= nav_active('/admin/committee') ?>>Committee</a>
+                <a href="<?= url('/admin/settings') ?>"<?= nav_active('/admin/settings') ?>>Settings</a>
+            <?php endif; ?>
             <hr>
             <a href="<?= url('/') ?>">View site</a>
             <form method="post" action="<?= url('/logout') ?>">

@@ -6,17 +6,22 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\DB;
 use App\Core\Mailer;
+use App\Core\Membership;
 
 final class AdminController
 {
     public function dashboard(): void
     {
+        $sub = Membership::subscribedSql('u');
         $stats = [
-            'pending'   => (int) DB::value("SELECT COUNT(*) FROM users WHERE status = 'pending' AND email_verified_at IS NOT NULL"),
-            'unverified'=> (int) DB::value("SELECT COUNT(*) FROM users WHERE status = 'pending' AND email_verified_at IS NULL"),
-            'active'    => (int) DB::value("SELECT COUNT(*) FROM users WHERE status = 'active'"),
-            'payments'  => (int) DB::value("SELECT COUNT(*) FROM payments WHERE status = 'pending'"),
-            'jobs'      => (int) DB::value("SELECT COUNT(*) FROM jobs WHERE status = 'pending'"),
+            'pending'    => (int) DB::value("SELECT COUNT(*) FROM users WHERE status = 'pending' AND email_verified_at IS NOT NULL"),
+            'unverified' => (int) DB::value("SELECT COUNT(*) FROM users WHERE status = 'pending' AND email_verified_at IS NULL"),
+            'approved'   => (int) DB::value("SELECT COUNT(*) FROM users WHERE status = 'active'"),
+            'subscribed' => (int) DB::value("SELECT COUNT(*) FROM users u WHERE u.status = 'active' AND $sub"),
+            'life'       => (int) DB::value("SELECT COUNT(*) FROM users WHERE status = 'active' AND membership_type = 'life'"),
+            'payments'   => (int) DB::value("SELECT COUNT(*) FROM payments WHERE status = 'pending'"),
+            'jobs'       => (int) DB::value("SELECT COUNT(*) FROM jobs WHERE status = 'pending'"),
+            'events'     => (int) DB::value("SELECT COUNT(*) FROM events WHERE status = 'published' AND starts_at >= NOW()"),
         ];
         view('admin/dashboard', ['title' => 'Admin', 'stats' => $stats], 'layouts/admin');
     }
@@ -25,8 +30,21 @@ final class AdminController
     {
         $status = (string) input('status', 'pending');
         $q = (string) input('q', '');
+        $plan = (string) input('plan', '');
         $where = [];
         $params = [];
+        $sub = Membership::subscribedSql('users');
+        if ($plan === 'subscribed') {
+            $where[] = $sub;
+        } elseif ($plan === 'life') {
+            $where[] = "membership_type = 'life'";
+        } elseif ($plan === 'guest') {
+            $where[] = "membership_type = 'none'";
+        } elseif ($plan === 'expired') {
+            $where[] = "membership_type = 'general' AND NOT $sub";
+        } else {
+            $plan = '';
+        }
 
         if ($status === 'unverified') {
             $where[] = "status = 'pending' AND email_verified_at IS NULL";
@@ -58,6 +76,7 @@ final class AdminController
             'members' => $members,
             'status'  => $status,
             'q'       => $q,
+            'plan'    => $plan,
             'page'    => $page,
             'pages'   => max(1, (int) ceil($total / $perPage)),
             'total'   => $total,
@@ -118,15 +137,48 @@ final class AdminController
     {
         $m = DB::one('SELECT * FROM users WHERE id = ?', [(int) $id]) ?? abort(404);
         $role = (string) input('role');
-        if (!in_array($role, ['member', 'executive', 'admin'], true)) {
+        if (!in_array($role, ['member', 'admin'], true)) {
             abort(400);
         }
         if ((int) $m['id'] === Auth::id()) {
             flash('error', 'You cannot change your own role.');
         } else {
             DB::update('users', ['role' => $role, 'updated_at' => now()], 'id = :id', ['id' => $m['id']]);
-            flash('success', $m['full_name'] . ' is now ' . ($role === 'admin' ? 'an admin' : 'a' . ($role === 'executive' ? 'n executive' : ' member')) . '.');
+            flash('success', $m['full_name'] . ($role === 'admin' ? ' is now an admin.' : ' is no longer an admin.'));
         }
+        redirect('/admin/members/' . $m['id']);
+    }
+
+    /**
+     * Set a member's subscription by hand (e.g. payments received before the online form,
+     * or corrections). Approved bank-transfer payments update it automatically.
+     */
+    public function memberSubscription(string $id): void
+    {
+        $m = DB::one('SELECT * FROM users WHERE id = ?', [(int) $id]) ?? abort(404);
+        $type = (string) input('membership_type');
+        $year = (int) input('paid_year');
+
+        if ($type === 'life') {
+            Membership::applyLife((int) $m['id']);
+            $msg = $m['full_name'] . ' is now a life member.';
+        } elseif ($type === 'general' && $year >= 2000 && $year <= (int) date('Y') + 10) {
+            DB::update('users', [
+                'membership_type'       => 'general',
+                'membership_paid_until' => $year . '-12-31',
+                'membership_since'      => $m['membership_since'] ?? date('Y-m-d'),
+                'updated_at'            => now(),
+            ], 'id = :id', ['id' => $m['id']]);
+            $msg = $m['full_name'] . ' is a General member, paid until 31 Dec ' . $year . '.';
+        } elseif ($type === 'none') {
+            DB::update('users', ['membership_type' => 'none', 'membership_paid_until' => null, 'updated_at' => now()], 'id = :id', ['id' => $m['id']]);
+            $msg = $m['full_name'] . ' is now a Guest (no subscription).';
+        } else {
+            flash('error', 'Choose a membership type, and a paid-until year for General membership.');
+            redirect('/admin/members/' . $m['id']);
+        }
+        error_log(sprintf('[membership] admin %d set user %d to %s %s', Auth::id(), $m['id'], $type, $year ?: ''));
+        flash('success', $msg);
         redirect('/admin/members/' . $m['id']);
     }
 

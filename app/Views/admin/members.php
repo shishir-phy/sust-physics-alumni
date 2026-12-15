@@ -1,17 +1,24 @@
 <?php
+use App\Core\Membership;
+$plans = ['' => 'Any membership', 'subscribed' => 'Subscribed (General + Life)', 'life' => 'Life', 'expired' => 'Expired', 'guest' => 'Guest'];
 $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirmed', 'active' => 'Active', 'suspended' => 'Suspended', 'rejected' => 'Rejected', 'all' => 'All'];
 ?>
 <div class="admin-head">
     <h1>Members</h1>
     <form method="get" action="<?= url('/admin/members') ?>" class="search-form">
         <input type="hidden" name="status" value="<?= e($status) ?>">
+        <select name="plan" onchange="this.form.submit()">
+            <?php foreach ($plans as $k => $label): ?>
+                <option value="<?= e($k) ?>"<?= $plan === $k ? ' selected' : '' ?>><?= e($label) ?></option>
+            <?php endforeach; ?>
+        </select>
         <input type="search" name="q" value="<?= e($q) ?>" placeholder="Name, email, session, reg. no.">
         <button class="btn btn-sm" type="submit">Search</button>
     </form>
 </div>
 <nav class="tabs">
     <?php foreach ($tabs as $key => $label): ?>
-        <a href="<?= url('/admin/members?status=' . $key . ($q !== '' ? '&q=' . urlencode($q) : '')) ?>"<?= $status === $key ? ' class="active"' : '' ?>><?= e($label) ?></a>
+        <a href="<?= url('/admin/members?' . http_build_query(array_filter(['status' => $key, 'q' => $q, 'plan' => $plan]))) ?>"<?= $status === $key ? ' class="active"' : '' ?>><?= e($label) ?></a>
     <?php endforeach; ?>
 </nav>
 
@@ -21,7 +28,7 @@ $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirm
 <div class="table-wrap">
 <table class="table">
     <thead>
-        <tr><th>Name</th><th>Session</th><th>Degree</th><th>Country</th><th>Status</th><th>Registered</th><th></th></tr>
+        <tr><th>Name</th><th>Session</th><th>Degree</th><th>Country</th><th>Status</th><th>Membership</th><th>Registered</th><th></th></tr>
     </thead>
     <tbody>
     <?php foreach ($members as $m): ?>
@@ -36,8 +43,9 @@ $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirm
             <td>
                 <span class="badge badge-<?= e($m['status']) ?>"><?= e(ucfirst($m['status'])) ?></span>
                 <?php if (!$m['email_verified_at']): ?><span class="badge">Email unconfirmed</span><?php endif; ?>
-                <?php if ($m['role'] !== 'member'): ?><span class="badge"><?= e(ucfirst($m['role'])) ?></span><?php endif; ?>
+                <?php if ($m['role'] === 'admin'): ?><span class="badge">Admin</span><?php endif; ?>
             </td>
+            <td class="small"><?= e(Membership::label($m)) ?></td>
             <td class="small"><?= e(format_date($m['created_at'])) ?></td>
             <td><a class="btn btn-sm" href="<?= url('/admin/members/' . $m['id']) ?>">Review</a></td>
         </tr>
@@ -48,7 +56,7 @@ $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirm
 <?php if ($pages > 1): ?>
     <nav class="pager">
         <?php for ($i = 1; $i <= $pages; $i++): ?>
-            <a href="<?= url('/admin/members?status=' . $status . '&q=' . urlencode($q) . '&page=' . $i) ?>"<?= $i === $page ? ' class="active"' : '' ?>><?= $i ?></a>
+            <a href="<?= url('/admin/members?' . http_build_query(array_filter(['status' => $status, 'q' => $q, 'plan' => $plan, 'page' => $i]))) ?>"<?= $i === $page ? ' class="active"' : '' ?>><?= $i ?></a>
         <?php endfor; ?>
     </nav>
 <?php endif; ?>
