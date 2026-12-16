@@ -36,6 +36,7 @@ $user = auth();
                 <a href="<?= url('/admin/payments') ?>"<?= nav_active('/admin/payments') ?>><?= icon('card', 18) ?>Payments</a>
                 <a href="<?= url('/admin/bank-accounts') ?>"<?= nav_active('/admin/bank-accounts') ?>><?= icon('bank', 18) ?>Bank accounts</a>
                 <a href="<?= url('/admin/committee') ?>"<?= nav_active('/admin/committee') ?>><?= icon('award', 18) ?>Committee</a>
+                <a href="<?= url('/admin/advisers') ?>"<?= nav_active('/admin/advisers') ?>><?= icon('graduation', 18) ?>Advisers</a>
                 <a href="<?= url('/admin/homepage') ?>"<?= nav_active('/admin/homepage') ?>><?= icon('image', 18) ?>Homepage photos</a>
                 <a href="<?= url('/admin/settings') ?>"<?= nav_active('/admin/settings') ?>><?= icon('settings', 18) ?>Settings</a>
             <?php endif; ?>

@@ -54,6 +54,7 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 - `007_past_events_map.sql`: past-event write-ups and photo galleries, and the "show me on the member map" choice.
 - `009_small_children.sql`: free "children 5 or under" count on event registrations (run after 008).
 - `010_committees.sql`: executive committees with terms (current, past, being prepared), an editable list of posts and mid-term changes. Existing committee entries are moved over.
+- `011_advisers.sql`: advisers as their own standing list, separate from committees.
 
 After step 3, also make `storage/receipts/` writable (permissions 755, owned by your cPanel user).
 

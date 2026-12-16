@@ -33,6 +33,7 @@ final class CommitteeController
             'committee' => $current,
             'people'    => $current ? Committee::people((int) $current['id']) : [],
             'past'      => Committee::past(),
+            'advisers'  => AdviserController::all(),
         ]);
     }
 
@@ -210,14 +211,8 @@ final class CommitteeController
             $replaces = DB::one('SELECT * FROM committee_members WHERE id = ? AND committee_id = ? AND served_until IS NULL', [$r, $c['id']]);
         }
         $pos = (string) input('position', $replaces['position'] ?? '');
-        $isEc = 1;
-        foreach (Committee::positions() as $p) {
-            if (mb_strtolower($p['title']) === mb_strtolower($pos)) {
-                $isEc = (int) $p['is_ec'];
-            }
-        }
         $this->personView($c, [
-            'id' => null, 'user_id' => $replaces ? null : null, 'name' => '', 'position' => $pos, 'is_ec' => $replaces['is_ec'] ?? $isEc,
+            'id' => null, 'user_id' => $replaces ? null : null, 'name' => '', 'position' => $pos, 'is_ec' => 1,
             'session' => '', 'email' => '', 'phone' => '', 'photo' => null, 'served_from' => $replaces ? date('Y-m-d') : null,
             'served_until' => null, 'left_note' => '', 'sort_order' => $replaces['sort_order'] ?? null,
         ], $replaces);
@@ -352,7 +347,7 @@ final class CommitteeController
             'user_id'      => $userId,
             'name'         => $user ? $user['full_name'] : $name,
             'position'     => $position,
-            'is_ec'        => empty($data['is_ec']) ? 0 : 1,
+            'is_ec'        => 1,
             'session'      => $n('session') ?? ($user['session'] ?? null),
             'email'        => $n('email'),
             'phone'        => $n('phone'),
@@ -405,7 +400,7 @@ final class CommitteeController
                 continue;
             }
             DB::update('committee_positions', [
-                'title' => mb_substr($title, 0, 100), 'sort_order' => (int) ($p['sort_order'] ?? 0), 'is_ec' => empty($p['is_ec']) ? 0 : 1,
+                'title' => mb_substr($title, 0, 100), 'sort_order' => (int) ($p['sort_order'] ?? 0),
             ], 'id = :id', ['id' => $id]);
         }
         foreach ((array) ($_POST['new'] ?? []) as $p) {
@@ -413,7 +408,7 @@ final class CommitteeController
             if ($title !== '') {
                 DB::insert('committee_positions', [
                     'title' => mb_substr($title, 0, 100), 'sort_order' => (int) ($p['sort_order'] ?? 0),
-                    'is_ec' => empty($p['is_ec']) ? 0 : 1, 'created_at' => now(),
+                    'is_ec' => 1, 'created_at' => now(),
                 ]);
             }
         }

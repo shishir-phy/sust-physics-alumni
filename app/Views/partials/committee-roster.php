@@ -3,8 +3,7 @@
 use App\Core\Committee;
 use App\Core\View;
 $serving = array_values(array_filter($people, fn ($p) => $p['served_until'] === null));
-$ec = array_values(array_filter($serving, fn ($p) => (int) $p['is_ec'] === 1));
-$advisers = array_values(array_filter($serving, fn ($p) => (int) $p['is_ec'] === 0));
+$ec = $serving;
 $left = array_values(array_filter($people, fn ($p) => $p['served_until'] !== null));
 $card = function (array $m) {
     ?>
@@ -29,12 +28,8 @@ $card = function (array $m) {
 <?php if (!empty($committee['notes'])): ?><p class="committee-notes"><?= nl2br(e($committee['notes'])) ?></p><?php endif; ?>
 <?php if ($ec): ?>
     <div class="people-grid"><?php foreach ($ec as $m) { $card($m); } ?></div>
-<?php elseif (!$advisers): ?>
+<?php else: ?>
     <p class="empty">The committee list will be published soon.</p>
-<?php endif; ?>
-<?php if ($advisers): ?>
-    <h2 class="committee-group-title">Advisers</h2>
-    <div class="people-grid"><?php foreach ($advisers as $m) { $card($m); } ?></div>
 <?php endif; ?>
 <?php if ($left): ?>
     <div class="committee-changes">

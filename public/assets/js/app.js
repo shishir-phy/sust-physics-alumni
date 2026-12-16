@@ -430,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Committee person form: filter the member list, and tick "EC post" to match the chosen post.
+// Committee person form: filter the member list.
 document.addEventListener('DOMContentLoaded', () => {
     const filter = document.querySelector('[data-member-filter]');
     const select = document.querySelector('[data-member-select]');
@@ -440,11 +440,5 @@ document.addEventListener('DOMContentLoaded', () => {
             [...select.options].forEach((o) => { o.hidden = q !== '' && o.value !== '' && !o.textContent.toLowerCase().includes(q); });
         });
         filter.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
-    }
-    const form = document.querySelector('form[data-ec-map]');
-    if (form) {
-        const map = JSON.parse(form.dataset.ecMap || '{}');
-        const post = form.querySelector('[data-post-input]'), box = form.querySelector('[data-ec-box]');
-        post && box && post.addEventListener('change', () => { if (post.value in map) box.checked = map[post.value] === 1; });
     }
 });

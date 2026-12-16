@@ -56,8 +56,7 @@ $left = array_filter($people, fn ($p) => $p['served_until'] !== null);
             <td><?= e($p['name']) ?><?= $p['session'] ? '<br><span class="muted small">Session ' . e($p['session']) . '</span>' : '' ?></td>
             <td class="small"><?= $p['user_id'] ? '<a href="' . url('/admin/members/' . $p['user_id']) . '">' . e($p['user_email']) . '</a>' : '<span class="muted">No account</span>' ?></td>
             <td class="small">
-                <?php if (!$p['is_ec']): ?><span class="muted">Not an EC post</span>
-                <?php elseif ($c['status'] !== 'current'): ?><span class="muted">When current</span>
+                <?php if ($c['status'] !== 'current'): ?><span class="muted">When current</span>
                 <?php elseif (!$p['user_id']): ?><span class="muted">No account</span>
                 <?php elseif ($sub): ?><span class="badge badge-success">Yes</span>
                 <?php else: ?><span class="badge badge-warning">Paused: subscription lapsed</span><?php endif; ?>

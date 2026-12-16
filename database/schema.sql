@@ -99,6 +99,22 @@ CREATE TABLE IF NOT EXISTS committees (
     KEY idx_committee_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Advisers: standing list, separate from committees (no term, need not be alumni).
+CREATE TABLE IF NOT EXISTS advisers (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id     INT UNSIGNED NULL,
+    name        VARCHAR(150) NOT NULL,
+    title       VARCHAR(190) NULL,
+    photo       VARCHAR(255) NULL,
+    email       VARCHAR(190) NULL,
+    phone       VARCHAR(30)  NULL,
+    sort_order  INT NOT NULL DEFAULT 0,
+    created_at  DATETIME NOT NULL,
+    updated_at  DATETIME NULL,
+    KEY idx_advisers_order (sort_order),
+    CONSTRAINT fk_adviser_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- The standard list of posts. Changing it never changes past committees.
 CREATE TABLE IF NOT EXISTS committee_positions (
     id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

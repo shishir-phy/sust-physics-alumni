@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Controllers\AccountController;
 use App\Controllers\AdminController;
 use App\Controllers\AdminPaymentController;
+use App\Controllers\AdviserController;
 use App\Controllers\AuthController;
 use App\Controllers\CommitteeController;
 use App\Controllers\DirectoryController;
@@ -124,6 +125,12 @@ $router->post('/admin/members/{id}/subscription', [AdminController::class, 'memb
 $router->post('/admin/members/{id}/member-id', [AdminController::class, 'memberIdUpdate'], ['admin']);
 $router->post('/admin/members/{id}/joined', [AdminController::class, 'joinedUpdate'], ['admin']);
 
+$router->get('/admin/advisers', [AdviserController::class, 'index'], ['admin']);
+$router->get('/admin/advisers/new', [AdviserController::class, 'create'], ['admin']);
+$router->post('/admin/advisers', [AdviserController::class, 'store'], ['admin']);
+$router->get('/admin/advisers/{id}/edit', [AdviserController::class, 'edit'], ['admin']);
+$router->post('/admin/advisers/{id}', [AdviserController::class, 'update'], ['admin']);
+$router->post('/admin/advisers/{id}/delete', [AdviserController::class, 'delete'], ['admin']);
 $router->get('/admin/committee', [CommitteeController::class, 'adminIndex'], ['admin']);
 $router->get('/admin/committee/new', [CommitteeController::class, 'create'], ['admin']);
 $router->post('/admin/committee', [CommitteeController::class, 'store'], ['admin']);

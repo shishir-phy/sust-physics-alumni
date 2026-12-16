@@ -54,6 +54,5 @@ SELECT * FROM (
     SELECT 'Joint Secretary', 40, 1, NOW() UNION ALL
     SELECT 'Treasurer', 50, 1, NOW() UNION ALL
     SELECT 'Organising Secretary', 60, 1, NOW() UNION ALL
-    SELECT 'Executive Member', 70, 1, NOW() UNION ALL
-    SELECT 'Adviser', 100, 0, NOW()
+    SELECT 'Executive Member', 70, 1, NOW()
 ) seed WHERE NOT EXISTS (SELECT 1 FROM committee_positions);

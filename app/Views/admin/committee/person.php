@@ -2,17 +2,14 @@
 $old = App\Core\Session::get('_old', []);
 $raw = fn (string $k) => (string) ($old ? ($old[$k] ?? '') : ($row[$k] ?? ''));
 $v = fn (string $k) => e($raw($k));
-$isEc = $old ? !empty($old['is_ec']) : (bool) $row['is_ec'];
 $action = $row['id'] ? url('/admin/committee/people/' . $row['id']) : url('/admin/committee/' . $c['id'] . '/people');
-$ecByTitle = [];
-foreach ($positions as $p) { $ecByTitle[$p['title']] = (int) $p['is_ec']; }
 ?>
 <p><a href="<?= url('/admin/committee/' . $c['id']) ?>">&larr; Committee <?= e($c['term']) ?></a></p>
 <h1><?= e($row['id'] ? 'Edit ' . $row['name'] : ($replaces ? 'Replace ' . $replaces['name'] : 'Add to committee ' . $c['term'])) ?></h1>
 <?php if ($replaces): ?>
     <p class="muted"><?= e($replaces['name']) ?> stays in the record as <?= e($replaces['position']) ?> until the day before the new person starts.</p>
 <?php endif; ?>
-<form method="post" action="<?= $action ?>" class="card form" enctype="multipart/form-data" data-ec-map='<?= e(json_encode($ecByTitle, JSON_UNESCAPED_UNICODE)) ?>'>
+<form method="post" action="<?= $action ?>" class="card form" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <?php if ($replaces): ?><input type="hidden" name="replaces" value="<?= (int) $replaces['id'] ?>"><?php endif; ?>
     <label>Post *
@@ -21,7 +18,6 @@ foreach ($positions as $p) { $ecByTitle[$p['title']] = (int) $p['is_ec']; }
         <small class="muted">Pick from the list of posts, or type another post for this committee only.</small>
         <?= field_error('position') ?>
     </label>
-    <label class="check"><input type="checkbox" name="is_ec" value="1" data-ec-box<?= $isEc ? ' checked' : '' ?>> EC post: gives EC access while this committee is current (untick for advisers and honorary posts)</label>
 
     <fieldset class="fieldset">
         <legend><?= $allowName ? 'Person' : 'Member *' ?></legend>
