@@ -52,6 +52,7 @@ $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
             <div class="card membership-card">
                 <div>
                     <h3>Membership: <?= e(Membership::label($user)) ?></h3>
+                    <?php if (!empty($user['member_id'])): ?><p class="member-id">Member ID <strong class="mono"><?= e($user['member_id']) ?></strong></p><?php endif; ?>
                     <p class="muted">
                     <?php switch ($mstate):
                         case Membership::LIFE: ?>Thank you for being a life member.<?php break;

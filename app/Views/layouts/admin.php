@@ -9,7 +9,7 @@ $user = auth();
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title><?= e(($title ?? 'Admin') . ' | Admin | ' . config('app.short')) ?></title>
-    <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
+    <?php App\Core\View::partial('favicons'); ?>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
 </head>
@@ -17,7 +17,7 @@ $user = auth();
 <div class="admin-shell">
     <aside class="admin-sidebar">
         <a class="brand" href="<?= url('/admin') ?>">
-            <img src="<?= asset('img/logo.svg') ?>" alt="" width="34" height="34">
+            <img src="<?= asset('img/favicon.svg') ?>" alt="" width="36" height="36">
             <span><strong><?= $user['role'] === 'admin' ? 'Admin' : 'EC panel' ?></strong><small>SUST Physics Alumni</small></span>
         </a>
         <nav>
@@ -25,6 +25,8 @@ $user = auth();
             <a href="<?= url('/admin/news') ?>"<?= nav_active('/admin/news') ?>>News</a>
             <a href="<?= url('/admin/events') ?>"<?= nav_active('/admin/events') ?>>Events</a>
             <a href="<?= url('/admin/jobs') ?>"<?= nav_active('/admin/jobs') ?>>Jobs</a>
+            <?php $openReports = (int) App\Core\DB::value("SELECT COUNT(DISTINCT post_id) FROM feed_reports WHERE status = 'open'"); ?>
+            <a href="<?= url('/admin/feed') ?>"<?= nav_active('/admin/feed') ?>>Community<?= $openReports ? ' <span class="count-pill">' . $openReports . '</span>' : '' ?></a>
             <?php if ($user['role'] === 'admin'): ?>
                 <a href="<?= url('/admin/members') ?>"<?= nav_active('/admin/members') ?>>Members</a>
                 <a href="<?= url('/admin/payments') ?>"<?= nav_active('/admin/payments') ?>>Payments</a>

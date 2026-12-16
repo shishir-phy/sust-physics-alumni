@@ -27,6 +27,71 @@ final class Upload
         if (!$src) {
             throw new \RuntimeException('That image could not be read. Please try another file.');
         }
+        if ($mime === 'image/jpeg') {
+            $src = self::autoRotate($src, $file['tmp_name']);
+        }
+        return self::saveJpeg($src, $folder, $maxWidth)[0];
+    }
+
+    /**
+     * Re-encode image bytes from somewhere other than an upload (e.g. a link preview picture).
+     * @return array{0:string,1:int,2:int} [path relative to public/uploads, width, height]
+     */
+    public static function imageFromString(string $bytes, string $folder, int $maxWidth = 1200): array
+    {
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
+        if (!isset(self::IMAGE_TYPES[$mime]) || !($src = @imagecreatefromstring($bytes))) {
+            throw new \RuntimeException('Not a usable image.');
+        }
+        return self::saveJpeg($src, $folder, $maxWidth);
+    }
+
+    /** Like image(), but also returns the stored size: [path, width, height]. */
+    public static function imageWithSize(array $file, string $folder, int $maxWidth = 1600): array
+    {
+        $rel = self::image($file, $folder, $maxWidth);
+        $info = @getimagesize(BASE_PATH . '/public/uploads/' . $rel);
+        return [$rel, (int) ($info[0] ?? 0), (int) ($info[1] ?? 0)];
+    }
+
+    /** Normalise a multi-file field (name="x[]") into a list of single-file arrays, skipping empty slots. */
+    public static function files(string $field): array
+    {
+        $f = $_FILES[$field] ?? null;
+        if (!$f || !is_array($f['name'])) {
+            return [];
+        }
+        $out = [];
+        foreach ($f['name'] as $i => $name) {
+            if ($name === '' || ($f['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $out[] = ['name' => $name, 'type' => $f['type'][$i], 'tmp_name' => $f['tmp_name'][$i], 'error' => $f['error'][$i], 'size' => $f['size'][$i]];
+        }
+        return $out;
+    }
+
+    /** Phone photos are often stored sideways with an EXIF rotation flag; GD ignores it. */
+    private static function autoRotate(\GdImage $img, string $path): \GdImage
+    {
+        if (!function_exists('exif_read_data')) {
+            return $img;
+        }
+        $exif = @exif_read_data($path);
+        $angle = match ((int) ($exif['Orientation'] ?? 1)) { 3 => 180, 6 => -90, 8 => 90, default => 0 };
+        if ($angle) {
+            $rot = imagerotate($img, $angle, 0);
+            if ($rot) {
+                imagedestroy($img);
+                return $rot;
+            }
+        }
+        return $img;
+    }
+
+    /** @return array{0:string,1:int,2:int} */
+    private static function saveJpeg(\GdImage $src, string $folder, int $maxWidth): array
+    {
         $w = imagesx($src);
         $h = imagesy($src);
         if ($w > $maxWidth) {
@@ -44,9 +109,10 @@ final class Upload
         imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
         imagecopy($out, $src, 0, 0, 0, 0, imagesx($src), imagesy($src));
         imagejpeg($out, $abs, 85);
+        $size = [imagesx($out), imagesy($out)];
         imagedestroy($src);
         imagedestroy($out);
-        return $rel;
+        return [$rel, $size[0], $size[1]];
     }
 
     /** Images or PDF (for payment receipts). */

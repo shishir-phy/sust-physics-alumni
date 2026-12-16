@@ -221,3 +221,42 @@ function csv_row($handle, array $cells): void
     }
     fputcsv($handle, $cells);
 }
+
+/**
+ * The SUST university emblem shown beside the association logo, if one has been uploaded as
+ * public/assets/img/sust-emblem.svg (or .png). Returns its URL, or null so layouts skip it.
+ * $png: emails need a PNG.
+ */
+function brand_emblem(bool $png = false): ?string
+{
+    foreach ($png ? ['png'] : ['svg', 'png'] as $ext) {
+        $file = BASE_PATH . '/public/assets/img/sust-emblem.' . $ext;
+        if (is_file($file)) {
+            return asset('img/sust-emblem.' . $ext);
+        }
+    }
+    return null;
+}
+
+/** "just now", "5 min ago", "3 h ago", "yesterday", "12 Dec", "12 Dec 2025". */
+function time_ago(?string $datetime): string
+{
+    if (!$datetime) {
+        return '';
+    }
+    $ts = strtotime($datetime);
+    $diff = time() - $ts;
+    if ($diff < 60) {
+        return 'just now';
+    }
+    if ($diff < 3600) {
+        return floor($diff / 60) . ' min ago';
+    }
+    if ($diff < 86400) {
+        return floor($diff / 3600) . ' h ago';
+    }
+    if ($diff < 172800) {
+        return 'yesterday';
+    }
+    return date($ts > strtotime('-300 days') ? 'j M' : 'j M Y', $ts);
+}

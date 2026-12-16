@@ -1,5 +1,15 @@
 <?php $isAdmin = auth()['role'] === 'admin'; ?>
 <h1><?= $isAdmin ? 'Dashboard' : 'EC dashboard' ?></h1>
+<?php if ($isAdmin && $stats['no_id'] > 0): ?>
+    <div class="alert alert-info">
+        <form method="post" action="<?= url('/admin/member-ids/assign') ?>" class="inline-form">
+            <?= csrf_field() ?>
+            <?= $stats['no_id'] ?> member<?= $stats['no_id'] === 1 ? '' : 's' ?> with a subscription <?= $stats['no_id'] === 1 ? 'has' : 'have' ?> no member ID yet.
+            <button class="btn btn-sm" type="submit">Give them the next IDs</button>
+            <span class="small muted">(you can change any ID later on the member’s page)</span>
+        </form>
+    </div>
+<?php endif; ?>
 <div class="stat-tiles">
     <?php if ($isAdmin): ?>
     <a class="tile<?= $stats['pending'] ? ' tile-attention' : '' ?>" href="<?= url('/admin/members?status=pending') ?>">

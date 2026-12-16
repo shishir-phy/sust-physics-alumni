@@ -10,7 +10,7 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="Alumni association of the Department of Physics, Shahjalal University of Science and Technology (SUST).">
-    <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
+    <?php App\Core\View::partial('favicons'); ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
@@ -19,27 +19,32 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
 <body>
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="<?= url('/') ?>">
-            <img src="<?= asset('img/logo.svg') ?>" alt="" width="40" height="40">
-            <span><strong>SUST Physics</strong><small>Alumni Association</small></span>
+        <a class="brand" href="<?= url('/') ?>" aria-label="SUST Physics Alumni Association: home">
+            <?php App\Core\View::partial('brand', ['size' => 'header']); ?>
         </a>
         <button class="nav-toggle" aria-label="Menu" aria-expanded="false" data-nav-toggle>
             <span></span><span></span><span></span>
         </button>
         <nav class="main-nav" data-nav>
-            <a href="<?= url('/') ?>"<?= nav_active('/') ?>>Home</a>
             <a href="<?= url('/about') ?>"<?= nav_active('/about') ?>>About</a>
             <a href="<?= url('/committee') ?>"<?= nav_active('/committee') ?>>Committee</a>
             <a href="<?= url('/events') ?>"<?= nav_active('/events') ?>>Events</a>
             <a href="<?= url('/news') ?>"<?= nav_active('/news') ?>>News</a>
             <a href="<?= url('/jobs') ?>"<?= nav_active('/jobs') ?>>Jobs</a>
             <a href="<?= url('/directory') ?>"<?= nav_active('/directory') ?>>Directory</a>
+            <a href="<?= url('/feed') ?>"<?= nav_active('/feed') ?>>Community</a>
             <a href="<?= url('/donate') ?>"<?= nav_active('/donate') ?>>Donate</a>
             <span class="nav-sep"></span>
             <?php if ($user): ?>
                 <?php if (can_manage()): ?>
                     <a href="<?= url('/admin') ?>"<?= nav_active('/admin') ?>><?= $user['role'] === 'admin' ? 'Admin' : 'EC panel' ?></a>
                 <?php endif; ?>
+                <?php $unread = App\Core\Feed::unreadCount((int) $user['id']); ?>
+                <a href="<?= url('/notifications') ?>" class="nav-bell<?= $unread ? ' has-unread' : '' ?><?= current_path() === '/notifications' ? ' active' : '' ?>" aria-label="Notifications<?= $unread ? ' (' . $unread . ' new)' : '' ?>" title="Notifications">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
+                    <span class="nav-bell-label">Notifications</span>
+                    <?php if ($unread): ?><span class="bell-count"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?>
+                </a>
                 <a href="<?= url('/account') ?>"<?= nav_active('/account') ?>>My account</a>
                 <form method="post" action="<?= url('/logout') ?>" class="inline-form">
                     <?= csrf_field() ?>
@@ -62,8 +67,7 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
     <div class="container footer-grid">
         <div>
             <div class="brand brand-footer">
-                <img src="<?= asset('img/logo.svg') ?>" alt="" width="36" height="36">
-                <span><strong>SUST Physics</strong><small>Alumni Association</small></span>
+                <?php App\Core\View::partial('brand', ['size' => 'footer']); ?>
             </div>
             <p class="muted">Connecting graduates of the Department of Physics, Shahjalal University of Science and Technology, Sylhet.</p>
         </div>

@@ -86,7 +86,7 @@ final class Payments
     }
 
     /** Approve: activates membership / confirms registration, emails the payer. */
-    public static function approve(int $id, int $adminId, ?string $note): array
+    public static function approve(int $id, int $adminId, ?string $note, ?string $memberId = null): array
     {
         $pdo = DB::pdo();
         $pdo->beginTransaction();
@@ -96,32 +96,44 @@ final class Payments
             throw new \RuntimeException('This payment has already been reviewed.');
         }
         $extra = [];
-        switch ($p['purpose']) {
-            case 'annual_fee':
-                if ($p['user_id']) {
-                    [$from, $to] = Membership::applyAnnual((int) $p['user_id'], max(1, (int) $p['years']));
-                    if ($from) {
-                        $extra = ['covers_from' => $from, 'covers_to' => $to];
+        try {
+            $u = $p['user_id'] ? DB::one('SELECT * FROM users WHERE id = ? FOR UPDATE', [$p['user_id']]) : null;
+            switch ($p['purpose']) {
+                case 'annual_fee':
+                    if ($u) {
+                        [$from, $to] = Membership::applyAnnual((int) $u['id'], max(1, (int) $p['years']));
+                        if ($from) {
+                            $extra = ['covers_from' => $from, 'covers_to' => $to];
+                            if (MemberId::needsNew($u, 'general')) {
+                                MemberId::assign((int) $u['id'], 'general', $memberId, $from, $adminId);
+                            }
+                        }
                     }
-                }
-                break;
-            case 'life_membership':
-                if ($p['user_id']) {
-                    Membership::applyLife((int) $p['user_id']);
-                }
-                break;
-            case 'event':
-                if ($p['reference_id']) {
-                    DB::query(
-                        "UPDATE event_registrations SET status = 'confirmed', updated_at = NOW() WHERE id = ? AND status <> 'cancelled'",
-                        [$p['reference_id']]
-                    );
-                }
-                break;
+                    break;
+                case 'life_membership':
+                    if ($u) {
+                        Membership::applyLife((int) $u['id']);
+                        if (MemberId::needsNew($u, 'life')) {
+                            MemberId::assign((int) $u['id'], 'life', $memberId, (int) date('Y'), $adminId);
+                        }
+                    }
+                    break;
+                case 'event':
+                    if ($p['reference_id']) {
+                        DB::query(
+                            "UPDATE event_registrations SET status = 'confirmed', updated_at = NOW() WHERE id = ? AND status <> 'cancelled'",
+                            [$p['reference_id']]
+                        );
+                    }
+                    break;
+            }
+            DB::update('payments', $extra + [
+                'status' => 'approved', 'reviewed_by' => $adminId, 'reviewed_at' => now(), 'admin_note' => $note,
+            ], 'id = :id', ['id' => $id]);
+        } catch (\Throwable $ex) {
+            $pdo->rollBack();
+            throw $ex;
         }
-        DB::update('payments', $extra + [
-            'status' => 'approved', 'reviewed_by' => $adminId, 'reviewed_at' => now(), 'admin_note' => $note,
-        ], 'id = :id', ['id' => $id]);
         $pdo->commit();
 
         $p = self::find($id);

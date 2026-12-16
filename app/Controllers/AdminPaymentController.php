@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\DB;
+use App\Core\MemberIdException;
 use App\Core\Payments;
 use App\Core\Session;
 use App\Core\Validator;
@@ -99,8 +100,19 @@ final class AdminPaymentController
         $note = mb_substr(trim((string) input('note', '')), 0, 500) ?: null;
         try {
             if ($action === 'approve') {
-                $pay = Payments::approve((int) $id, (int) Auth::id(), $note);
+                $before = DB::one('SELECT u.member_id FROM payments p LEFT JOIN users u ON u.id = p.user_id WHERE p.id = ?', [(int) $id]);
+                try {
+                    $pay = Payments::approve((int) $id, (int) Auth::id(), $note, input('member_id') !== null ? (string) input('member_id') : null);
+                } catch (MemberIdException $ex) {
+                    Session::withInput(['member_id' => (string) input('member_id')]);
+                    flash('error', $ex->getMessage());
+                    redirect('/admin/payments/' . (int) $id);
+                }
                 $msg = 'Payment approved. ';
+                $after = $pay['user_id'] ? DB::value('SELECT member_id FROM users WHERE id = ?', [$pay['user_id']]) : null;
+                if ($after && $after !== ($before['member_id'] ?? null)) {
+                    $msg .= "Member ID $after given. ";
+                }
                 $msg .= match ($pay['purpose']) {
                     'annual_fee'      => $pay['covers_from'] ? "Membership extended to cover {$pay['covers_from']}–{$pay['covers_to']}." : 'Note: this member is a life member, so nothing changed.',
                     'life_membership' => 'The member is now a life member.',

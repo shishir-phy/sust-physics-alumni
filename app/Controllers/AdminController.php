@@ -6,7 +6,10 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\DB;
 use App\Core\Mailer;
+use App\Core\MemberId;
+use App\Core\MemberIdException;
 use App\Core\Membership;
+use App\Core\Session;
 
 final class AdminController
 {
@@ -22,6 +25,7 @@ final class AdminController
             'payments'   => (int) DB::value("SELECT COUNT(*) FROM payments WHERE status = 'pending'"),
             'jobs'       => (int) DB::value("SELECT COUNT(*) FROM jobs WHERE status = 'pending'"),
             'events'     => (int) DB::value("SELECT COUNT(*) FROM events WHERE status = 'published' AND starts_at >= NOW()"),
+            'no_id'      => MemberId::missingCount(),
         ];
         view('admin/dashboard', ['title' => 'Admin', 'stats' => $stats], 'layouts/admin');
     }
@@ -57,9 +61,9 @@ final class AdminController
             $status = 'all';
         }
         if ($q !== '') {
-            $where[] = '(full_name LIKE ? OR email LIKE ? OR session LIKE ? OR student_id LIKE ?)';
+            $where[] = '(full_name LIKE ? OR email LIKE ? OR session LIKE ? OR student_id LIKE ? OR member_id LIKE ?)';
             $like = '%' . $q . '%';
-            array_push($params, $like, $like, $like, $like);
+            array_push($params, $like, $like, $like, $like, $like);
         }
 
         $page = max(1, (int) input('page', 1));
@@ -86,7 +90,7 @@ final class AdminController
     public function showMember(string $id): void
     {
         $m = DB::one('SELECT * FROM users WHERE id = ?', [(int) $id]) ?? abort(404);
-        view('admin/member', ['title' => $m['full_name'], 'm' => $m], 'layouts/admin');
+        view('admin/member', ['title' => $m['full_name'], 'm' => $m, 'idHistory' => MemberId::history((int) $m['id'])], 'layouts/admin');
     }
 
     /** approve | reject | suspend | reactivate */
@@ -158,6 +162,23 @@ final class AdminController
         $m = DB::one('SELECT * FROM users WHERE id = ?', [(int) $id]) ?? abort(404);
         $type = (string) input('membership_type');
         $year = (int) input('paid_year');
+        $newId = trim((string) input('member_id', ''));
+
+        // Starting a membership (or General -> Life) gives a member ID: the one typed, or the next in the pattern.
+        if (in_array($type, ['general', 'life'], true) && MemberId::needsNew($m, $type)) {
+            $idYear = $type === 'general' ? Membership::coverageStartYear() : (int) date('Y');
+            try {
+                $newId = $newId !== '' ? MemberId::parse($newId, $type)[0] : MemberId::suggest($type, $idYear);
+                if (MemberId::isTaken($newId)) {
+                    throw new MemberIdException("Member ID $newId is already used by someone else.");
+                }
+            } catch (MemberIdException $ex) {
+                flash('error', $ex->getMessage());
+                redirect('/admin/members/' . $m['id']);
+            }
+        } else {
+            $newId = null;
+        }
 
         if ($type === 'life') {
             Membership::applyLife((int) $m['id']);
@@ -177,8 +198,33 @@ final class AdminController
             flash('error', 'Choose a membership type, and a paid-until year for General membership.');
             redirect('/admin/members/' . $m['id']);
         }
+        if ($newId !== null) {
+            MemberId::assign((int) $m['id'], $type, $newId, (int) date('Y'), Auth::id());
+            $msg .= ' Member ID: ' . $newId . '.';
+        }
         error_log(sprintf('[membership] admin %d set user %d to %s %s', Auth::id(), $m['id'], $type, $year ?: ''));
         flash('success', $msg);
+        redirect('/admin/members/' . $m['id']);
+    }
+
+    public function assignMissingIds(): void
+    {
+        $n = MemberId::backfill(Auth::id());
+        flash('success', $n . ' member ID' . ($n === 1 ? '' : 's') . ' given.');
+        redirect('/admin');
+    }
+
+    /** Correct a member's current ID (typo, or the number they had before this site). */
+    public function memberIdUpdate(string $id): void
+    {
+        $m = DB::one('SELECT * FROM users WHERE id = ?', [(int) $id]) ?? abort(404);
+        try {
+            $new = MemberId::change((int) $m['id'], (string) input('member_id', ''), Auth::id());
+            flash('success', 'Member ID set to ' . $new . '.');
+        } catch (MemberIdException $ex) {
+            Session::withInput(['member_id' => (string) input('member_id')]);
+            flash('error', $ex->getMessage());
+        }
         redirect('/admin/members/' . $m['id']);
     }
 

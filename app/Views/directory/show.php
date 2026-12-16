@@ -12,6 +12,7 @@ $p = $person;
             <p>
                 <?php if ($p['membership_type'] === 'life'): ?><span class="badge badge-life">Life member</span><?php endif; ?>
                 <?php if (Membership::isEC($p)): ?><span class="badge badge-ec">EC member</span><?php endif; ?>
+                <?php if ($p['member_id'] && Membership::isSubscribed($p)): ?><span class="badge mono"><?= e($p['member_id']) ?></span><?php endif; ?>
             </p>
         </div>
     </div>

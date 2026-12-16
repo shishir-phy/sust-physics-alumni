@@ -191,4 +191,75 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
     document.querySelectorAll('[data-autosubmit]').forEach((el) => el.addEventListener('change', () => el.form.submit()));
+    // ---- Community feed ----
+    // Like without reloading the page (the form still works without JavaScript).
+    document.querySelectorAll('form[data-like]').forEach((form) => {
+        form.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const btn = form.querySelector('button');
+            btn.disabled = true;
+            try {
+                const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+                if (!res.ok) throw new Error('like failed');
+                const data = await res.json();
+                btn.classList.toggle('liked', data.liked);
+                btn.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+                btn.querySelector('[data-like-count]').textContent = data.count || '';
+            } catch (e) { form.submit(); }
+            btn.disabled = false;
+        });
+    });
+
+    // Text boxes that grow with their content.
+    document.querySelectorAll('textarea[data-autogrow]').forEach((ta) => {
+        const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+        ta.addEventListener('input', grow);
+        if (ta.value) grow();
+    });
+
+    const composer = document.querySelector('[data-composer]');
+    if (composer) {
+        const input = composer.querySelector('[data-image-input]');
+        const previews = composer.querySelector('[data-image-previews]');
+        input.addEventListener('change', () => {
+            const max = parseInt(input.dataset.max, 10) || 4;
+            previews.innerHTML = '';
+            if (input.files.length > max) {
+                alertBox(`You can add up to ${max} photos to a post.`);
+                input.value = '';
+                return;
+            }
+            Array.from(input.files).forEach((f) => {
+                const img = document.createElement('img');
+                img.alt = '';
+                img.src = URL.createObjectURL(f);
+                previews.appendChild(img);
+            });
+        });
+        const pollFields = composer.querySelector('[data-poll-fields]');
+        const pollFlag = composer.querySelector('[data-poll-flag]');
+        composer.querySelector('[data-poll-toggle]').addEventListener('click', () => {
+            const show = pollFields.hidden;
+            pollFields.hidden = !show;
+            pollFlag.value = show ? '1' : '';
+            if (show) pollFields.querySelector('input[name=poll_question]').focus();
+        });
+        composer.querySelector('[data-poll-add]').addEventListener('click', () => {
+            const box = composer.querySelector('[data-poll-options]');
+            const n = box.querySelectorAll('input').length;
+            if (n >= 10) return;
+            const inp = document.createElement('input');
+            inp.type = 'text'; inp.name = 'poll_options[]'; inp.maxLength = 150; inp.placeholder = 'Option ' + (n + 1);
+            box.appendChild(inp);
+            inp.focus();
+        });
+    }
+    // Inline message instead of a browser dialog.
+    function alertBox(msg) {
+        const div = document.createElement('div');
+        div.className = 'alert alert-error';
+        div.textContent = msg;
+        composer.prepend(div);
+        setTimeout(() => div.remove(), 5000);
+    }
 });

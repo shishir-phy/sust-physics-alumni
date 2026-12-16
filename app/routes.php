@@ -8,6 +8,7 @@ use App\Controllers\AuthController;
 use App\Controllers\CommitteeController;
 use App\Controllers\DirectoryController;
 use App\Controllers\EventController;
+use App\Controllers\FeedController;
 use App\Controllers\JobController;
 use App\Controllers\NewsController;
 use App\Controllers\PageController;
@@ -66,6 +67,18 @@ $router->get('/directory', [DirectoryController::class, 'index'], ['member']);
 $router->get('/directory/{id}', [DirectoryController::class, 'show'], ['member']);
 $router->post('/events/{slug}/rsvp', [EventController::class, 'rsvp'], ['approved']); // members, or non-members when the event allows
 $router->post('/events/{slug}/cancel', [EventController::class, 'cancelRsvp'], ['approved']);
+// Community feed (subscribed members, EC and admins)
+$router->get('/feed', [FeedController::class, 'index'], ['member']);
+$router->post('/feed', [FeedController::class, 'store'], ['member']);
+$router->post('/feed/comments/{id}/delete', [FeedController::class, 'deleteComment'], ['member']);
+$router->get('/feed/{id}', [FeedController::class, 'show'], ['member']);
+$router->post('/feed/{id}/like', [FeedController::class, 'like'], ['member']);
+$router->post('/feed/{id}/comments', [FeedController::class, 'comment'], ['member']);
+$router->post('/feed/{id}/vote', [FeedController::class, 'vote'], ['member']);
+$router->post('/feed/{id}/report', [FeedController::class, 'report'], ['member']);
+$router->post('/feed/{id}/moderate', [FeedController::class, 'moderate'], ['member']);
+$router->get('/notifications', [FeedController::class, 'notifications'], ['auth']);
+
 $router->get('/jobs', [JobController::class, 'index'], ['member']);
 $router->get('/jobs/mine', [JobController::class, 'mine'], ['member']);
 $router->get('/jobs/new', [JobController::class, 'create'], ['member']);
@@ -94,15 +107,19 @@ $router->post('/admin/events/{id}/delete', [EventController::class, 'delete'], [
 $router->get('/admin/events/{id}/attendees', [EventController::class, 'attendees'], ['ec']);
 $router->post('/admin/events/{id}/registrations/{reg}', [EventController::class, 'setRegistrationStatus'], ['ec']);
 
+$router->get('/admin/feed', [FeedController::class, 'adminIndex'], ['ec']);
+$router->post('/admin/feed/{id}/dismiss', [FeedController::class, 'dismissReports'], ['ec']);
 $router->get('/admin/jobs', [JobController::class, 'adminIndex'], ['ec']);
 $router->post('/admin/jobs/{id}/review', [JobController::class, 'review'], ['ec']);
 
 // ---------------------------------------------------------------- admin only
 $router->get('/admin/members', [AdminController::class, 'members'], ['admin']);
+$router->post('/admin/member-ids/assign', [AdminController::class, 'assignMissingIds'], ['admin']);
 $router->get('/admin/members/{id}', [AdminController::class, 'showMember'], ['admin']);
 $router->post('/admin/members/{id}/action', [AdminController::class, 'memberAction'], ['admin']);
 $router->post('/admin/members/{id}/role', [AdminController::class, 'memberRole'], ['admin']);
 $router->post('/admin/members/{id}/subscription', [AdminController::class, 'memberSubscription'], ['admin']);
+$router->post('/admin/members/{id}/member-id', [AdminController::class, 'memberIdUpdate'], ['admin']);
 
 $router->get('/admin/committee', [CommitteeController::class, 'adminIndex'], ['admin']);
 $router->get('/admin/committee/new', [CommitteeController::class, 'create'], ['admin']);

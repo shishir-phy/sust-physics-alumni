@@ -11,6 +11,7 @@ Plain PHP 8 + MySQL, no framework and no Composer dependencies, built to run on 
 | 2 | Alumni directory, events + RSVPs, news, job board, executive committee page, admin screens for each, settings | Done |
 | 2b | Events: banner slideshow, Markdown descriptions (events + news), member / non-member / adult / child fees | Done |
 | 3 | Bank-transfer payments with admin verification (annual fee, life membership, events, donations) | Done |
+| 3b | Member IDs, logo + SUST emblem, community feed | Done |
 | 4 | Final review on the test subdomain, then go live | Next |
 
 ## Folder layout
@@ -34,7 +35,7 @@ storage/logs/   Error and mail logs
 2. **Database**: cPanel → MySQL Databases → create a database and user, grant ALL PRIVILEGES. Then phpMyAdmin → select the database → Import → `database/schema.sql`.
 3. **Files**: upload the repo contents (or use cPanel → Git Version Control).
 4. **Config**: copy `app/config.sample.php` to `app/config.php` and fill in `app.url`, the `db` block and the `mail` addresses. Keep `env` as `production`.
-5. **PHP**: cPanel → MultiPHP Manager → PHP 8.1 or newer, with pdo_mysql, mbstring, gd and fileinfo.
+5. **PHP**: cPanel → MultiPHP Manager → PHP 8.1 or newer, with pdo_mysql, mbstring, gd, fileinfo, dom and curl (curl is only for link previews in the community feed).
 6. **Permissions**: `public/uploads/`, `storage/logs/` and `storage/receipts/` must be writable.
 7. **SSL**: run AutoSSL for the subdomain, then uncomment the HTTPS redirect in `public/.htaccess`.
 8. **First admin**: register on the site, then run `php bin/make-admin.php you@example.com` in cPanel Terminal, or in phpMyAdmin:
@@ -47,6 +48,7 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 - `002_membership.sql`: membership subscriptions (needed when moving from step 1 to step 2).
 - `003_event_banners_fees.sql`: event banner slideshow and member / non-member / guest fees.
 - `004_payments.sql`: donor email and submitter IP on payments (step 3).
+- `005_member_ids_feed.sql`: member IDs and the community feed. Afterwards, open Admin → Dashboard and click **Give them the next IDs** so existing members get an ID.
 
 After step 3, also make `storage/receipts/` writable (permissions 755, owned by your cPanel user).
 
@@ -88,6 +90,12 @@ Each event can have up to 8 banner images, shown as a rotating slideshow. In the
 - **Donations** (`/donate`): any amount; visitors without an account give an email; donors choose to show their name (never the amount) or stay anonymous. Visitor submissions are limited to 5 per hour per network and have a spam trap.
 
 Admins review under **Admin → Payments** (filters, totals, CSV export) and see a warning if the transaction ID was used before. **Approve** extends the membership (or makes it Life), confirms the event registration, or adds the donor to the list, and emails the payer. **Reject** needs a reason, emails it, and puts the event registration back to "awaiting payment". Members see their history under **My account → My payments**. Receipts are stored outside the web root in `storage/receipts/` and only the payer and admins can open them.
+
+**Member IDs**: only members with a subscription get one: `LM-YYYY-NNNN` for Life, `GM-YYYY-NNNN` for General. YYYY is the year the membership started (the first covered year for General) and NNNN restarts at 0001 each year for each type. When an admin approves a member's first membership payment, the approval form suggests the next ID; the admin can change it there, or later on the member's page (e.g. to give someone the number they had before this site, like LM-2024-0001). IDs are unique. Expired members keep their ID. A General member who upgrades to Life gets a new LM ID, and the old GM ID stays in their history.
+
+**Community feed** (`/feed`): only subscribed members, EC and admins can see or use it. Posts can have text (links become a preview card), up to 4 photos and a poll (single or multiple choice, optional closing time; results show after you vote or once it closes). Members can like and comment; the post's author gets an alert (bell in the header) when someone comments. Posts go live immediately. Members can report a post; EC/admins see reports under **Admin → Community**, where they can hide (reversible), delete or dismiss. Authors can delete their own posts and comments. Link previews are fetched by the server with strict limits: http/https on ports 80/443 only, private and internal addresses refused, 5-second timeout, size caps, at most 3 redirects; preview pictures are re-encoded and stored locally.
+
+**Logo**: the association logo (`public/assets/img/logo-white.svg`) and the SUST emblem (`sust-emblem.svg`, plus `sust-emblem.png` for emails) appear in the header, footer and emails; favicons come from the same logo kit. To change the emblem, replace those two files; delete them to show the association logo alone.
 
 **Markdown**: event and news descriptions use Markdown (headings, **bold**, *italic*, lists, links, tables, quotes), with a toolbar, a Preview tab and an "Upload .md file" button. The renderer (`app/Core/Markdown.php`) escapes everything and never passes raw HTML through. Paragraphs are justified; tables and lists are not.
 

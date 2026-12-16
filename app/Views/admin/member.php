@@ -71,6 +71,7 @@ $mstate = Membership::state($m);
                 <?php endif; ?>
                 <?php if ($m['membership_since']): ?> · member since <?= e(format_date($m['membership_since'])) ?><?php endif; ?>
             </p>
+            <p class="small">Member ID: <?= $m['member_id'] ? '<strong class="mono">' . e($m['member_id']) . '</strong>' : '<span class="muted">none (given when a subscription starts)</span>' ?></p>
             <p class="muted small">Approving a bank-transfer payment updates this automatically. Use this to record payments made another way, or to correct mistakes.</p>
             <form method="post" action="<?= url('/admin/members/' . $m['id'] . '/subscription') ?>" class="form">
                 <?= csrf_field() ?>
@@ -86,9 +87,34 @@ $mstate = Membership::state($m);
                         <input type="number" name="paid_year" min="2000" max="<?= (int) date('Y') + 10 ?>" value="<?= e($m['membership_paid_until'] ? substr($m['membership_paid_until'], 0, 4) : Membership::coverageStartYear()) ?>">
                     </label>
                 </div>
+                <?php if ($m['membership_type'] !== 'life'): ?>
+                <label>Member ID for a new membership <small class="muted">(only used if this starts a membership or upgrades to Life; leave empty for the next number)</small>
+                    <input type="text" name="member_id" maxlength="20" placeholder="e.g. LM-2024-0001" class="mono" style="max-width:14rem">
+                </label>
+                <?php endif; ?>
                 <button class="btn btn-sm" type="submit">Save subscription</button>
             </form>
         </div>
+
+        <?php if ($m['member_id'] || $idHistory): ?>
+        <div class="card">
+            <h3>Member ID</h3>
+            <form method="post" action="<?= url('/admin/members/' . $m['id'] . '/member-id') ?>" class="form inline-fields">
+                <?= csrf_field() ?>
+                <input type="text" name="member_id" value="<?= old('member_id', $m['member_id'] ?? '') ?>" maxlength="20" required pattern="(LM|GM)-[0-9]{4}-[0-9]{4,5}" class="mono" style="max-width:14rem">
+                <button class="btn btn-sm" type="submit">Save</button>
+            </form>
+            <p class="muted small">Use this to fix a typo or to give someone the number they had before this site (e.g. LM-2024-0001). IDs must be unique.</p>
+            <?php if (count($idHistory) > 1): ?>
+                <p class="small"><strong>History</strong></p>
+                <ul class="small">
+                <?php foreach ($idHistory as $h): ?>
+                    <li><span class="mono"><?= e($h['member_id']) ?></span> · from <?= e(format_date($h['assigned_at'])) ?><?= $h['ended_at'] ? ' to ' . e(format_date($h['ended_at'])) : ' (current)' ?></li>
+                <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
 
         <div class="card">
             <h3>Admin access</h3>

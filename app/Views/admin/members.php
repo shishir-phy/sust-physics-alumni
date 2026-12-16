@@ -45,7 +45,7 @@ $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirm
                 <?php if (!$m['email_verified_at']): ?><span class="badge">Email unconfirmed</span><?php endif; ?>
                 <?php if ($m['role'] === 'admin'): ?><span class="badge">Admin</span><?php endif; ?>
             </td>
-            <td class="small"><?= e(Membership::label($m)) ?></td>
+            <td class="small"><?= e(Membership::label($m)) ?><?php if ($m['member_id']): ?><br><span class="mono"><?= e($m['member_id']) ?></span><?php endif; ?></td>
             <td class="small"><?= e(format_date($m['created_at'])) ?></td>
             <td><a class="btn btn-sm" href="<?= url('/admin/members/' . $m['id']) ?>">Review</a></td>
         </tr>
