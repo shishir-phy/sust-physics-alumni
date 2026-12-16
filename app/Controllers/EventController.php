@@ -246,7 +246,7 @@ final class EventController
             header('Content-Disposition: attachment; filename="attendees-' . $event['slug'] . '.csv"');
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // so Excel reads Bangla names correctly
-            fputcsv($out, ['Name', 'Email', 'Phone', 'Session', 'Type', 'Adult guests', 'Child guests', 'People', 'Status', 'Amount due', 'Note', 'Registered']);
+            fputcsv($out, ['Name', 'Email', 'Phone', 'Session', 'Type', 'Adult guests', 'Child guests (over 5)', 'People', 'Status', 'Amount due', 'Note', 'Registered']);
             foreach ($rows as $r) {
                 csv_row($out, [
                     $r['full_name'], $r['email'], $r['phone'], $r['session'],
@@ -290,7 +290,7 @@ final class EventController
             'status'          => 'required|in:draft,published,cancelled',
         ], [
             'starts_at' => 'Start time', 'max_guests' => 'Guests per registration', 'member_fee' => 'Member fee',
-            'nonmember_fee' => 'Non-member fee', 'adult_guest_fee' => 'Adult guest fee', 'child_guest_fee' => 'Child guest fee',
+            'nonmember_fee' => 'Non-member fee', 'adult_guest_fee' => 'Adult guest fee', 'child_guest_fee' => 'Child guest fee (over 5 years old)',
         ]);
 
         $dt = function (string $k) use ($data, $v): ?string {

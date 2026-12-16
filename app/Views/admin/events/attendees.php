@@ -27,7 +27,7 @@ foreach ($rows as $r) {
             <td><strong><?= e($r['full_name']) ?></strong><br><span class="muted small"><?= e($r['email']) ?><?= $r['phone'] ? ' · ' . e($r['phone']) : '' ?></span></td>
             <td><?= e($r['session']) ?></td>
             <td class="small"><?= $r['attendee_type'] === 'member' ? 'Member' : 'Non-member' ?></td>
-            <td class="small"><?= (int) $r['adult_guests'] ?> adult<?= (int) $r['adult_guests'] === 1 ? '' : 's' ?>, <?= (int) $r['child_guests'] ?> child<?= (int) $r['child_guests'] === 1 ? '' : 'ren' ?></td>
+            <td class="small"><?= (int) $r['adult_guests'] ?> adult<?= (int) $r['adult_guests'] === 1 ? '' : 's' ?>, <?= (int) $r['child_guests'] ?> child<?= (int) $r['child_guests'] === 1 ? '' : 'ren' ?> over 5</td>
             <td class="small"><?= (float) $r['amount_due'] > 0 ? e(money($r['amount_due'])) : 'Free' ?></td>
             <td><span class="badge <?= $cls ?>"><?= $txt ?></span></td>
             <td class="small"><?= e($r['note']) ?></td>

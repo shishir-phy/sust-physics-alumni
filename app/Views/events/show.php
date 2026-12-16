@@ -16,7 +16,7 @@ $anyFee = (float) $event['member_fee'] + (float) $event['nonmember_fee'] + (floa
 $guestsText = function (int $a, int $c): string {
     $parts = [];
     if ($a) { $parts[] = $a . ' adult' . ($a > 1 ? 's' : ''); }
-    if ($c) { $parts[] = $c . ' child' . ($c > 1 ? 'ren' : ''); }
+    if ($c) { $parts[] = $c . ' child' . ($c > 1 ? 'ren' : '') . ' over 5'; }
     return $parts ? 'You + ' . implode(' and ', $parts) : 'Just you';
 };
 ?>
@@ -50,7 +50,8 @@ $guestsText = function (int $a, int $c): string {
                             <?php endif; ?>
                             <?php if ($maxGuests): ?>
                                 <tr><td>Adult guest</td><td><?= $fee($event['adult_guest_fee']) ?></td></tr>
-                                <tr><td>Child guest</td><td><?= $fee($event['child_guest_fee']) ?></td></tr>
+                                <tr><td>Child guest (over 5 years old)</td><td><?= $fee($event['child_guest_fee']) ?></td></tr>
+                                <tr><td>Child 5 or under</td><td>Free</td></tr>
                             <?php endif; ?>
                         </table>
                         <span class="muted small">
@@ -105,10 +106,11 @@ $guestsText = function (int $a, int $c): string {
                                 <label>Adult guests
                                     <select name="adult_guests" data-adults><?php for ($i = 0; $i <= $maxGuests; $i++): ?><option value="<?= $i ?>"><?= $i ?></option><?php endfor; ?></select>
                                 </label>
-                                <label>Child guests
+                                <label>Child guests (over 5 years old)
                                     <select name="child_guests" data-children><?php for ($i = 0; $i <= $maxGuests; $i++): ?><option value="<?= $i ?>"><?= $i ?></option><?php endfor; ?></select>
                                 </label>
                             </div>
+                            <p class="muted small">Children 5 years old or under come free; you don’t need to add them.</p>
                             <p class="field-error" data-guest-error hidden>Up to <?= $maxGuests ?> guest<?= $maxGuests > 1 ? 's' : '' ?> in total.</p>
                         <?php endif; ?>
                         <label>Note <small class="muted">(optional, e.g. dietary needs, children’s ages)</small>
