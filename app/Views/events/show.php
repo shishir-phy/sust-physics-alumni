@@ -69,7 +69,8 @@ $guestsText = function (int $a, int $c): string {
                     <p><span class="badge <?= $cls ?>"><?= $txt ?></span></p>
                     <p class="small"><?= e($guestsText((int) $mine['adult_guests'], (int) $mine['child_guests'])) ?> · registered as a <?= $mine['attendee_type'] === 'member' ? 'member' : 'non-member' ?><?= (float) $mine['amount_due'] > 0 ? ' · ' . e(money($mine['amount_due'])) : '' ?></p>
                     <?php if ($mine['status'] === 'awaiting_payment'): ?>
-                        <p class="muted small">Pay <?= e(money($mine['amount_due'])) ?> by bank transfer, then submit the transaction details to confirm your place. The payment form opens with the next update; until then, contact the committee after paying.</p>
+                        <p class="muted small">Pay <?= e(money($mine['amount_due'])) ?> by bank transfer, then submit the transaction details to confirm your place.</p>
+                        <p><a class="btn btn-accent btn-block" href="<?= url('/events/' . $event['slug'] . '/pay') ?>">Pay and submit details</a></p>
                     <?php endif; ?>
                     <?php if (in_array($mine['status'], ['confirmed', 'awaiting_payment'], true) && strtotime($event['starts_at']) > time()): ?>
                         <form method="post" action="<?= url('/events/' . $event['slug'] . '/cancel') ?>">
@@ -91,7 +92,7 @@ $guestsText = function (int $a, int $c): string {
                     <?php $renew = in_array(Membership::state($u), [Membership::EXPIRED, Membership::GRACE], true); ?>
                     <h3>Register</h3>
                     <p class="muted small">This event is for General and Life members.</p>
-                    <a class="btn btn-accent btn-block" href="<?= url('/membership') ?>"><?= $renew ? 'Renew to register' : 'Become a member to register' ?></a>
+                    <a class="btn btn-accent btn-block" href="<?= url('/pay/membership') ?>"><?= $renew ? 'Renew to register' : 'Become a member to register' ?></a>
                 <?php else: ?>
                     <h3>Register</h3>
                     <p class="small">You’re registering as a <strong><?= $type === 'member' ? 'member' : 'non-member' ?></strong>: <?= $fee($type === 'member' ? $event['member_fee'] : $event['nonmember_fee']) ?>.</p>

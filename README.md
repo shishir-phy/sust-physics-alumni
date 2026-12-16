@@ -10,10 +10,8 @@ Plain PHP 8 + MySQL, no framework and no Composer dependencies, built to run on 
 | 1b | Membership rework: Guest / General / Life / Expired / EC / Admin, subscription-based access | Done |
 | 2 | Alumni directory, events + RSVPs, news, job board, executive committee page, admin screens for each, settings | Done |
 | 2b | Events: banner slideshow, Markdown descriptions (events + news), member / non-member / adult / child fees | Done |
-| 3 | Bank-transfer payments with admin verification (annual fee, life membership, events, donations) | Next |
-| 4 | Final review on the test subdomain, then go live | Planned |
-
-Donate and the payments admin show a "Coming soon" placeholder until step 3.
+| 3 | Bank-transfer payments with admin verification (annual fee, life membership, events, donations) | Done |
+| 4 | Final review on the test subdomain, then go live | Next |
 
 ## Folder layout
 
@@ -37,7 +35,7 @@ storage/logs/   Error and mail logs
 3. **Files**: upload the repo contents (or use cPanel → Git Version Control).
 4. **Config**: copy `app/config.sample.php` to `app/config.php` and fill in `app.url`, the `db` block and the `mail` addresses. Keep `env` as `production`.
 5. **PHP**: cPanel → MultiPHP Manager → PHP 8.1 or newer, with pdo_mysql, mbstring, gd and fileinfo.
-6. **Permissions**: `public/uploads/` and `storage/logs/` must be writable.
+6. **Permissions**: `public/uploads/`, `storage/logs/` and `storage/receipts/` must be writable.
 7. **SSL**: run AutoSSL for the subdomain, then uncomment the HTTPS redirect in `public/.htaccess`.
 8. **First admin**: register on the site, then run `php bin/make-admin.php you@example.com` in cPanel Terminal, or in phpMyAdmin:
    `UPDATE users SET role='admin', status='active', email_verified_at=NOW(), approved_at=NOW() WHERE email='you@example.com';`
@@ -48,6 +46,9 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 
 - `002_membership.sql`: membership subscriptions (needed when moving from step 1 to step 2).
 - `003_event_banners_fees.sql`: event banner slideshow and member / non-member / guest fees.
+- `004_payments.sql`: donor email and submitter IP on payments (step 3).
+
+After step 3, also make `storage/receipts/` writable (permissions 755, owned by your cPanel user).
 
 ## Accounts and membership
 
@@ -70,15 +71,23 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 
 Rules: the General year runs January to December. Members keep access until **31 January** after their paid year (grace period). Payments from **1 November** count toward the next year. Members can pay several years ahead. Fees and these dates are editable in **Admin → Settings**. Nothing needs to run on 1 January: access is checked against the paid-until date on every request.
 
-Until online payment submission arrives in step 3, admins can set a member's subscription by hand on the member's page.
+Admins can still set a member's subscription by hand on the member's page (e.g. for cash paid at an event).
 
 **Directory**: lists every approved alumnus who hasn't opted out (non-members and expired included), but only General/Life members, EC and admins can open it. Email and phone show only if the member allows it in their profile.
 
 **Job board**: members' posts wait for EC/admin review; EC and admin posts go live directly. Posts disappear after their deadline.
 
-**Events**: everyone sees the list. Each event sets its own fees: member, non-member, adult guest and child guest (0 = free), how many guests (spouse, children…) one registration may bring, the capacity in people, and whether non-members may register at all. Members (General/Life) register at the member fee; non-members and expired members at the non-member fee, only if the event is open to them. "Guest" always means someone accompanying an attendee. Free registrations confirm immediately; paid ones hold the place as "awaiting payment" until the payment is verified (step 3). EC/admins see attendees (member/non-member, adults, children) and can download a CSV.
+**Events**: everyone sees the list. Each event sets its own fees: member, non-member, adult guest and child guest (0 = free), how many guests (spouse, children…) one registration may bring, the capacity in people, and whether non-members may register at all. Members (General/Life) register at the member fee; non-members and expired members at the non-member fee, only if the event is open to them. "Guest" always means someone accompanying an attendee. Free registrations confirm immediately; paid ones hold the place as "awaiting payment" until the payment is verified. EC/admins see attendees (member/non-member, adults, children) and can download a CSV.
 
 Each event can have up to 8 banner images, shown as a rotating slideshow. In the event editor, drag inside each image's frame to choose the visible part and use the slider to zoom; uploads are resized to 2000 px wide.
+
+**Payments** (no payment gateway): the member transfers money to one of the association's accounts (bank or mobile wallet, managed in **Admin → Bank accounts**; hidden accounts are not offered), then submits a form with the transaction ID, date, sender name and an optional receipt (JPG/PNG/PDF, max 3 MB). Amounts are always computed by the server:
+
+- **Membership** (`/pay/membership`): General for 1 to 5 years ahead, or Life (10,000 BDT).
+- **Events** (`/events/{slug}/pay`): the registration's amount due; the registration shows "payment submitted" and can't be cancelled online until it is reviewed.
+- **Donations** (`/donate`): any amount; visitors without an account give an email; donors choose to show their name (never the amount) or stay anonymous. Visitor submissions are limited to 5 per hour per network and have a spam trap.
+
+Admins review under **Admin → Payments** (filters, totals, CSV export) and see a warning if the transaction ID was used before. **Approve** extends the membership (or makes it Life), confirms the event registration, or adds the donor to the list, and emails the payer. **Reject** needs a reason, emails it, and puts the event registration back to "awaiting payment". Members see their history under **My account → My payments**. Receipts are stored outside the web root in `storage/receipts/` and only the payer and admins can open them.
 
 **Markdown**: event and news descriptions use Markdown (headings, **bold**, *italic*, lists, links, tables, quotes), with a toolbar, a Preview tab and an "Upload .md file" button. The renderer (`app/Core/Markdown.php`) escapes everything and never passes raw HTML through. Paragraphs are justified; tables and lists are not.
 

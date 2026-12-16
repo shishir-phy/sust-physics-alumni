@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\AccountController;
 use App\Controllers\AdminController;
+use App\Controllers\AdminPaymentController;
 use App\Controllers\AuthController;
 use App\Controllers\CommitteeController;
 use App\Controllers\DirectoryController;
@@ -10,6 +11,7 @@ use App\Controllers\EventController;
 use App\Controllers\JobController;
 use App\Controllers\NewsController;
 use App\Controllers\PageController;
+use App\Controllers\PaymentController;
 use App\Controllers\SettingsController;
 
 /** @var App\Core\Router $router */
@@ -27,8 +29,9 @@ $router->get('/news/{slug}', [NewsController::class, 'show']);
 $router->get('/events', [EventController::class, 'index']);
 $router->get('/events/{slug}', [EventController::class, 'show']);
 
-// Built in step 3 (payments)
-$router->get('/donate', [PageController::class, 'comingSoon']);
+// Donations: anyone, with or without an account
+$router->get('/donate', [PaymentController::class, 'donateForm']);
+$router->post('/donate', [PaymentController::class, 'submitDonation']);
 
 // ---------------------------------------------------------------- authentication
 $router->get('/register', [AuthController::class, 'showRegister'], ['guest']);
@@ -49,6 +52,14 @@ $router->get('/account/profile', [AccountController::class, 'editProfile'], ['au
 $router->post('/account/profile', [AccountController::class, 'updateProfile'], ['auth']);
 $router->get('/account/password', [AccountController::class, 'showPassword'], ['auth']);
 $router->post('/account/password', [AccountController::class, 'updatePassword'], ['auth']);
+$router->get('/account/payments', [PaymentController::class, 'mine'], ['auth']);
+$router->get('/account/payments/{id}/receipt', [PaymentController::class, 'receipt'], ['auth']);
+
+// ---------------------------------------------------------------- payments by approved accounts
+$router->get('/pay/membership', [PaymentController::class, 'membershipForm'], ['approved']);
+$router->post('/pay/membership', [PaymentController::class, 'submitMembership'], ['approved']);
+$router->get('/events/{slug}/pay', [PaymentController::class, 'eventForm'], ['approved']);
+$router->post('/events/{slug}/pay', [PaymentController::class, 'submitEvent'], ['approved']);
 
 // ---------------------------------------------------------------- subscribed members
 $router->get('/directory', [DirectoryController::class, 'index'], ['member']);
@@ -104,5 +115,12 @@ $router->post('/admin/committee/{id}/delete', [CommitteeController::class, 'dele
 $router->get('/admin/settings', [SettingsController::class, 'edit'], ['admin']);
 $router->post('/admin/settings', [SettingsController::class, 'update'], ['admin']);
 
-// Built in step 3 (payments)
-$router->get('/admin/payments', [AdminController::class, 'comingSoon'], ['admin']);
+$router->get('/admin/payments', [AdminPaymentController::class, 'index'], ['admin']);
+$router->get('/admin/payments/{id}', [AdminPaymentController::class, 'show'], ['admin']);
+$router->get('/admin/payments/{id}/receipt', [AdminPaymentController::class, 'receipt'], ['admin']);
+$router->post('/admin/payments/{id}/review', [AdminPaymentController::class, 'review'], ['admin']);
+$router->get('/admin/bank-accounts', [AdminPaymentController::class, 'accounts'], ['admin']);
+$router->get('/admin/bank-accounts/new', [AdminPaymentController::class, 'accountForm'], ['admin']);
+$router->post('/admin/bank-accounts', [AdminPaymentController::class, 'saveAccount'], ['admin']);
+$router->get('/admin/bank-accounts/{id}/edit', [AdminPaymentController::class, 'accountForm'], ['admin']);
+$router->post('/admin/bank-accounts/{id}', [AdminPaymentController::class, 'saveAccount'], ['admin']);

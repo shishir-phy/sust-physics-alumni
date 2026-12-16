@@ -67,6 +67,46 @@ final class Upload
         return $rel;
     }
 
+    /**
+     * Payment receipt (image or PDF), stored OUTSIDE the web root in storage/receipts so it can
+     * only be opened through a permission-checked route. Images are re-encoded like other uploads.
+     * @return string path relative to storage/receipts
+     */
+    public static function receipt(array $file): string
+    {
+        self::checkBasic($file);
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $sub = date('Y/m');
+        $dir = BASE_PATH . '/storage/receipts/' . $sub;
+        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+            throw new \RuntimeException('Could not create the receipts folder.');
+        }
+        $name = bin2hex(random_bytes(12));
+        if ($mime === 'application/pdf') {
+            if (!move_uploaded_file($file['tmp_name'], "$dir/$name.pdf")) {
+                throw new \RuntimeException('Upload failed. Please try again.');
+            }
+            return "$sub/$name.pdf";
+        }
+        if (!isset(self::IMAGE_TYPES[$mime])) {
+            throw new \RuntimeException('Please upload the receipt as a JPG, PNG, WebP or PDF file.');
+        }
+        // Reuse the public image pipeline, then move the result into storage.
+        $rel = self::image($file, 'tmp', 2000);
+        rename(BASE_PATH . '/public/uploads/' . $rel, "$dir/$name.jpg");
+        return "$sub/$name.jpg";
+    }
+
+    /** Absolute path of a stored receipt, or null if it doesn't exist. */
+    public static function receiptPath(?string $rel): ?string
+    {
+        if (!$rel || !preg_match('#^\d{4}/\d{2}/[a-f0-9]{24}\.(jpg|pdf)$#', $rel)) {
+            return null;
+        }
+        $abs = BASE_PATH . '/storage/receipts/' . $rel;
+        return is_file($abs) ? $abs : null;
+    }
+
     public static function delete(?string $rel): void
     {
         if ($rel && !str_contains($rel, '..')) {

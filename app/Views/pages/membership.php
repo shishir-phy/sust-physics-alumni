@@ -55,9 +55,15 @@ $startYear = Membership::coverageStartYear();
                 <li>Submit the transaction details (and a receipt photo if you have one) from your account.</li>
                 <li>An admin checks the transfer and activates your membership. You’ll get an email.</li>
             </ol>
-            <p class="muted">The online payment form opens shortly. Until then, please contact <a href="mailto:<?= e(Settings::get('contact_email')) ?>"><?= e(Settings::get('contact_email')) ?></a> after paying.</p>
             <?php if (!$u): ?>
                 <p><a class="btn btn-accent" href="<?= url('/register') ?>">Create your free account first</a></p>
+            <?php elseif ($u['status'] !== 'active'): ?>
+                <p class="muted">You can pay once your account is approved.</p>
+            <?php elseif ($u['membership_type'] !== 'life'): ?>
+                <div class="btn-row">
+                    <a class="btn btn-accent" href="<?= url('/pay/membership?plan=general') ?>">Pay General membership</a>
+                    <a class="btn" href="<?= url('/pay/membership?plan=life') ?>">Pay Life membership</a>
+                </div>
             <?php endif; ?>
         </div>
 

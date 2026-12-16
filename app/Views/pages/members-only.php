@@ -14,7 +14,7 @@ $renew = in_array($state, [Membership::EXPIRED, Membership::GRACE], true);
         <?php endif; ?>
     </p>
     <div class="btn-row" style="justify-content:center">
-        <a class="btn btn-accent" href="<?= url('/membership') ?>"><?= $renew ? 'Renew membership' : 'Subscribe' ?></a>
+        <a class="btn btn-accent" href="<?= url('/pay/membership') ?>"><?= $renew ? 'Renew membership' : 'Become a member' ?></a>
         <a class="btn" href="<?= url('/account') ?>">My account</a>
     </div>
 </section>

@@ -235,7 +235,7 @@ final class EventController
             fwrite($out, "\xEF\xBB\xBF"); // so Excel reads Bangla names correctly
             fputcsv($out, ['Name', 'Email', 'Phone', 'Session', 'Type', 'Adult guests', 'Child guests', 'People', 'Status', 'Amount due', 'Note', 'Registered']);
             foreach ($rows as $r) {
-                fputcsv($out, [
+                csv_row($out, [
                     $r['full_name'], $r['email'], $r['phone'], $r['session'],
                     $r['attendee_type'] === 'member' ? 'Member' : 'Non-member',
                     $r['adult_guests'], $r['child_guests'], 1 + $r['adult_guests'] + $r['child_guests'],

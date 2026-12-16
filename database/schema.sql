@@ -228,6 +228,7 @@ CREATE TABLE IF NOT EXISTS payments (
     currency         CHAR(3) NOT NULL DEFAULT 'BDT',
     bank_account_id  INT UNSIGNED NULL,               -- which of our accounts it was sent to
     sender_name      VARCHAR(150) NOT NULL,
+    payer_email      VARCHAR(190) NULL,               -- for donations from visitors without an account
     sender_bank      VARCHAR(120) NULL,
     sender_account   VARCHAR(60)  NULL,
     transaction_ref  VARCHAR(100) NOT NULL,
@@ -240,8 +241,10 @@ CREATE TABLE IF NOT EXISTS payments (
     reviewed_by      INT UNSIGNED NULL,
     reviewed_at      DATETIME NULL,
     admin_note       VARCHAR(500) NULL,
+    submitted_ip     VARCHAR(45) NULL,
     created_at       DATETIME NOT NULL,
     KEY idx_pay_status (status, created_at),
+    KEY idx_pay_ip (submitted_ip, created_at),
     KEY idx_pay_user (user_id),
     KEY idx_pay_purpose (purpose, reference_id),
     CONSTRAINT fk_pay_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,

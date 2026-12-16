@@ -181,3 +181,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// Copy buttons next to account numbers; auto-submit the plan picker.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const text = btn.parentElement.querySelector('[data-copy-text]')?.textContent.trim() || '';
+            try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); } catch (e) { /* ignore */ }
+        });
+    });
+    document.querySelectorAll('[data-autosubmit]').forEach((el) => el.addEventListener('change', () => el.form.submit()));
+});

@@ -63,11 +63,11 @@ $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
                     </p>
                 </div>
                 <?php if ($mstate === Membership::NON_MEMBER): ?>
-                    <a class="btn btn-accent" href="<?= url('/membership') ?>">Subscribe</a>
+                    <a class="btn btn-accent" href="<?= url('/pay/membership') ?>">Become a member</a>
                 <?php elseif ($mstate === Membership::EXPIRED || $mstate === Membership::GRACE): ?>
-                    <a class="btn btn-accent" href="<?= url('/membership') ?>">Renew</a>
+                    <a class="btn btn-accent" href="<?= url('/pay/membership') ?>">Renew</a>
                 <?php elseif ($mstate === Membership::ACTIVE): ?>
-                    <a class="btn" href="<?= url('/membership') ?>">Pay ahead or go Life</a>
+                    <a class="btn" href="<?= url('/pay/membership') ?>">Pay ahead or go Life</a>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
@@ -76,6 +76,10 @@ $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
             <a class="card" href="<?= url('/account/profile') ?>">
                 <h3>Edit profile</h3>
                 <p class="muted">Update your photo, job, contact details and what other members can see.</p>
+            </a>
+            <a class="card" href="<?= url('/account/payments') ?>">
+                <h3>My payments</h3>
+                <p class="muted">Membership fees, event fees and donations, with their status.</p>
             </a>
             <a class="card" href="<?= url('/account/password') ?>">
                 <h3>Change password</h3>

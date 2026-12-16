@@ -28,6 +28,7 @@ $user = auth();
             <?php if ($user['role'] === 'admin'): ?>
                 <a href="<?= url('/admin/members') ?>"<?= nav_active('/admin/members') ?>>Members</a>
                 <a href="<?= url('/admin/payments') ?>"<?= nav_active('/admin/payments') ?>>Payments</a>
+                <a href="<?= url('/admin/bank-accounts') ?>"<?= nav_active('/admin/bank-accounts') ?>>Bank accounts</a>
                 <a href="<?= url('/admin/committee') ?>"<?= nav_active('/admin/committee') ?>>Committee</a>
                 <a href="<?= url('/admin/settings') ?>"<?= nav_active('/admin/settings') ?>>Settings</a>
             <?php endif; ?>

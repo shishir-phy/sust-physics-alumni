@@ -207,3 +207,17 @@ function markdown(?string $text): string
 {
     return App\Core\Markdown::toHtml($text);
 }
+
+/**
+ * Write one CSV row with cells that start with = + - @ (or tab/CR) prefixed by a
+ * quote, so spreadsheet apps don't run text typed by members as a formula.
+ */
+function csv_row($handle, array $cells): void
+{
+    foreach ($cells as &$c) {
+        if (is_string($c) && $c !== '' && strpbrk($c[0], "=+-@\t\r") !== false && !is_numeric($c)) {
+            $c = "'" . $c;
+        }
+    }
+    fputcsv($handle, $cells);
+}
