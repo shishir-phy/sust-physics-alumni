@@ -5,9 +5,9 @@ $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirm
 ?>
 <div class="admin-head">
     <h1>Members</h1>
-    <form method="get" action="<?= url('/admin/members') ?>" class="search-form">
+    <form method="get" action="<?= url('/admin/members') ?>" class="search-form" data-live role="search">
         <input type="hidden" name="status" value="<?= e($status) ?>">
-        <select name="plan" onchange="this.form.submit()">
+        <select name="plan" aria-label="Membership">
             <?php foreach ($plans as $k => $label): ?>
                 <option value="<?= e($k) ?>"<?= $plan === $k ? ' selected' : '' ?>><?= e($label) ?></option>
             <?php endforeach; ?>
@@ -16,6 +16,7 @@ $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirm
         <button class="btn btn-sm" type="submit">Search</button>
     </form>
 </div>
+<div data-live-results aria-live="polite">
 <nav class="tabs">
     <?php foreach ($tabs as $key => $label): ?>
         <a href="<?= url('/admin/members?' . http_build_query(array_filter(['status' => $key, 'q' => $q, 'plan' => $plan]))) ?>"<?= $status === $key ? ' class="active"' : '' ?>><?= e($label) ?></a>
@@ -63,3 +64,4 @@ $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirm
 <?php else: ?>
     <p class="empty">No members here.</p>
 <?php endif; ?>
+</div>

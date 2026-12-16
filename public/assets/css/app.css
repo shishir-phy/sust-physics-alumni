@@ -1266,3 +1266,5 @@ main :is(.error-page, .empty, .center, .about-values, .text-center) p:not(#_), m
     .table.table-stack td[data-label]:not([data-label=""])::before { position: static; display: block; width: auto; }
 }
 .table.table-stack td.td-blank { display: none; }
+[data-live-results] { transition: opacity .15s; }
+[data-live-results].is-loading { opacity: .55; }

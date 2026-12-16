@@ -18,7 +18,7 @@ use App\Core\View;
 </section>
 <section class="section">
     <div class="container">
-        <form method="get" action="<?= url('/jobs') ?>" class="card filter-bar form">
+        <form method="get" action="<?= url('/jobs') ?>" class="card filter-bar form" data-live role="search">
             <input type="search" name="q" value="<?= e($q) ?>" placeholder="Title, organization or location" aria-label="Search">
             <select name="type" aria-label="Type">
                 <option value="">All types</option>
@@ -26,6 +26,7 @@ use App\Core\View;
             </select>
             <button class="btn btn-accent" type="submit">Search</button>
         </form>
+        <div data-live-results aria-live="polite">
         <?php if ($jobs): ?>
             <div class="event-list">
                 <?php foreach ($jobs as $j): ?>
@@ -46,5 +47,6 @@ use App\Core\View;
         <?php else: ?>
             <p class="empty">No open opportunities<?= $q || $type ? ' match your search' : ' right now' ?>. Know of one? <a href="<?= url('/jobs/new') ?>">Share it</a>.</p>
         <?php endif; ?>
+        </div>
     </div>
 </section>

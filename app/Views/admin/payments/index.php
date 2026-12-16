@@ -16,7 +16,7 @@ $badge = ['pending' => 'badge-warning', 'approved' => 'badge-success', 'rejected
         <a href="<?= url('/admin/payments?status=' . $k) ?>"<?= $f['status'] === $k ? ' class="active"' : '' ?>><?= $l ?><?= isset($counts[$k]) ? ' (' . $counts[$k] . ')' : '' ?></a>
     <?php endforeach; ?>
 </nav>
-<form method="get" action="<?= url('/admin/payments') ?>" class="card filter-bar form">
+<form method="get" action="<?= url('/admin/payments') ?>" class="card filter-bar form" data-live role="search">
     <input type="hidden" name="status" value="<?= e($f['status']) ?>">
     <input type="search" name="q" value="<?= e($f['q']) ?>" placeholder="Name, email or transaction ID">
     <select name="purpose">
@@ -27,6 +27,7 @@ $badge = ['pending' => 'badge-warning', 'approved' => 'badge-success', 'rejected
     <label class="inline-label small">to <input type="date" name="to" value="<?= e($f['to']) ?>"></label>
     <button class="btn btn-sm" type="submit">Filter</button>
 </form>
+<div data-live-results aria-live="polite">
 <p class="muted small"><?= $p['total'] ?> payment<?= $p['total'] === 1 ? '' : 's' ?> · total <?= e(money($total)) ?></p>
 <?php if ($rows): ?>
 <div class="table-wrap">
@@ -51,3 +52,4 @@ $badge = ['pending' => 'badge-warning', 'approved' => 'badge-success', 'rejected
 <?php else: ?>
     <p class="empty">No payments here.</p>
 <?php endif; ?>
+</div>

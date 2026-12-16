@@ -26,7 +26,7 @@ use App\Core\View;
         <script src="<?= asset('vendor/leaflet/leaflet.js') ?>" defer></script>
         <script src="<?= asset('js/member-map.js') ?>" defer></script>
         <?php endif; ?>
-        <form method="get" action="<?= url('/directory') ?>" class="card filter-bar form">
+        <form method="get" action="<?= url('/directory') ?>" class="card filter-bar form" data-live role="search">
             <input type="search" name="q" value="<?= e($f['q']) ?>" placeholder="Name, organization, job title or city" aria-label="Search">
             <select name="session" aria-label="Session">
                 <option value="">All sessions</option>
@@ -56,6 +56,7 @@ use App\Core\View;
             <?php if (array_filter($f)): ?><a href="<?= url('/directory') ?>" class="small">Clear</a><?php endif; ?>
         </form>
 
+        <div data-live-results aria-live="polite">
         <?php if ($people): ?>
             <div class="people-grid">
                 <?php foreach ($people as $m): ?>
@@ -74,5 +75,6 @@ use App\Core\View;
         <?php else: ?>
             <p class="empty">No alumni match your search.</p>
         <?php endif; ?>
+        </div>
     </div>
 </section>

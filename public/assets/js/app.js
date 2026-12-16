@@ -366,8 +366,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Tables: when a table is wider than its box, show each row as a card
 // (column name beside each value) instead of scrolling sideways.
-document.addEventListener('DOMContentLoaded', () => {
-    const tables = [...document.querySelectorAll('.table-wrap > table.table')];
+window.fitTables = (root = document) => {
+    const tables = [...root.querySelectorAll('.table-wrap > table.table')];
     if (!tables.length) return;
     tables.forEach((t) => {
         const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim());
@@ -384,6 +384,48 @@ document.addEventListener('DOMContentLoaded', () => {
         if (wrap.scrollWidth > wrap.clientWidth + 1) t.classList.add('table-stack');
     });
     fit();
-    let timer;
-    window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(fit, 150); });
+    if (root === document) {
+        let timer;
+        window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => window.fitTables(), 150); });
+    }
+};
+document.addEventListener('DOMContentLoaded', () => window.fitTables());
+
+// Live search: forms marked data-live update their results as you type,
+// without reloading the page. Without JavaScript they submit normally.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form[data-live]').forEach((form) => {
+        let timer, ctrl, last = '';
+        form.querySelectorAll('button[type=submit]').forEach((b) => { b.hidden = true; });
+        const run = () => {
+            const params = new URLSearchParams(new FormData(form));
+            [...params.keys()].forEach((k) => { if (params.get(k) === '') params.delete(k); });
+            const qs = params.toString();
+            if (qs === last) return;
+            last = qs;
+            const url = form.action + (qs ? '?' + qs : '');
+            if (ctrl) ctrl.abort();
+            ctrl = new AbortController();
+            document.querySelectorAll('[data-live-results]').forEach((r) => r.classList.add('is-loading'));
+            fetch(url, { signal: ctrl.signal, headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' })
+                .then((res) => res.text())
+                .then((html) => {
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const fresh = doc.querySelectorAll('[data-live-results]');
+                    document.querySelectorAll('[data-live-results]').forEach((r, i) => {
+                        if (fresh[i]) { r.replaceWith(fresh[i]); if (window.fitTables) window.fitTables(fresh[i]); }
+                    });
+                    history.replaceState(null, '', url);
+                })
+                .catch((e) => { if (e.name !== 'AbortError') form.submit(); })
+                .finally(() => document.querySelectorAll('[data-live-results]').forEach((r) => r.classList.remove('is-loading')));
+        };
+        last = new URLSearchParams(location.search).toString();
+        form.addEventListener('input', (e) => {
+            clearTimeout(timer);
+            timer = setTimeout(run, e.target.matches('input[type=search], input[type=text]') ? 300 : 0);
+        });
+        form.addEventListener('change', () => { clearTimeout(timer); run(); });
+        form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); run(); });
+    });
 });
