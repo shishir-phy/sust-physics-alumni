@@ -1168,3 +1168,10 @@ html[data-mode=dark] .member-map .leaflet-tile { filter: brightness(.75) contras
     .header-inner .main-nav { margin-left: auto; margin-right: auto; }
     .header-inner .header-actions { margin-left: 0; }
 }
+
+/* Event page: wider sidebar so fee rows fit on one line. */
+@media (min-width: 901px) { .event-layout { grid-template-columns: minmax(0, 1fr) 390px; } }
+@media (min-width: 1400px) { .event-layout { grid-template-columns: minmax(0, 1fr) 430px; gap: 3rem; } }
+.fee-table { width: 100%; }
+.fee-table td:last-child { white-space: nowrap; text-align: right; }
+.form[data-rsvp] .grid-2 { align-items: end; }
