@@ -1,7 +1,7 @@
 <?php use App\Core\View; ?>
 <section class="page-head">
     <div class="container">
-        <h1>News &amp; notices</h1>
+        <h1>News and Notices</h1>
         <p class="lead">Announcements from the association and stories from our alumni.</p>
     </div>
 </section>

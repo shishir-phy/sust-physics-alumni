@@ -9,7 +9,7 @@ final class HomeSlides
     public const MAX = 8;
 
     /** Built-in photos, used while no photos have been saved in the database. */
-    public const DEFAULTS = ['campus-building', 'campus-gate', 'forest-walkway'];
+    public const DEFAULTS = ['main-gate', 'campus-road', 'campus-building', 'forest-walkway', 'campus-gate'];
 
     /** @return list<array{src:string,small:string,caption:?string,focus_x:float,focus_y:float}> */
     public static function forHome(): array
@@ -45,5 +45,16 @@ final class HomeSlides
             }
         }
         Settings::set('home_slides_imported', '1');
+    }
+
+    /** Replace every saved photo with the built-in set (used after the built-in photos are updated). */
+    public static function restoreDefaults(): void
+    {
+        foreach (DB::all('SELECT path FROM home_slides') as $r) {
+            Upload::delete($r['path']);
+        }
+        DB::query('DELETE FROM home_slides');
+        Settings::set('home_slides_imported', '0');
+        self::importDefaultsIfEmpty();
     }
 }

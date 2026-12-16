@@ -134,6 +134,7 @@ $router->get('/admin/settings', [SettingsController::class, 'edit'], ['admin']);
 $router->post('/admin/settings', [SettingsController::class, 'update'], ['admin']);
 $router->get('/admin/homepage', [HomeSlideController::class, 'index'], ['admin']);
 $router->post('/admin/homepage', [HomeSlideController::class, 'save'], ['admin']);
+$router->post('/admin/homepage/restore', [HomeSlideController::class, 'restore'], ['admin']);
 $router->post('/admin/settings/theme', [SettingsController::class, 'updateTheme'], ['admin']);
 
 $router->get('/admin/payments', [AdminPaymentController::class, 'index'], ['admin']);

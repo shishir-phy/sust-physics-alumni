@@ -30,7 +30,7 @@
         <strong><?= $stats['subscribed'] ?></strong><span>Subscribed members (<?= $stats['life'] ?> life)</span>
     </a>
     <a class="tile" href="<?= url('/admin/members?status=active') ?>">
-        <strong><?= $stats['approved'] ?></strong><span>Approved accounts (incl. guests)</span>
+        <strong><?= $stats['approved'] ?></strong><span>Approved accounts (incl. non-members)</span>
     </a>
     <a class="tile" href="<?= url('/admin/members?status=unverified') ?>">
         <strong><?= $stats['unverified'] ?></strong><span>Haven’t confirmed email</span>

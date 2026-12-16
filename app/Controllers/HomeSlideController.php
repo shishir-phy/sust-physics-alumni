@@ -45,7 +45,7 @@ final class HomeSlideController
                 break;
             }
             try {
-                $path = Upload::image($file, 'home', 2200);
+                $path = Upload::image($file, 'home', 2400);
                 DB::insert('home_slides', ['path' => $path, 'sort_order' => ++$order, 'created_at' => now()]);
                 $kept++;
             } catch (\RuntimeException $ex) {
@@ -60,6 +60,13 @@ final class HomeSlideController
         } else {
             flash('success', 'Homepage photos saved.');
         }
+        redirect('/admin/homepage');
+    }
+
+    public function restore(): void
+    {
+        HomeSlides::restoreDefaults();
+        flash('success', 'The built-in photos are back. You can adjust or replace them below.');
         redirect('/admin/homepage');
     }
 }

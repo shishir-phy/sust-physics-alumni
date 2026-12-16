@@ -8,7 +8,7 @@ $pos = fn (array $s) => sprintf('object-position:%s%% %s%%', $s['focus_x'], $s['
     <div class="hero-slides">
         <?php foreach ($slides as $k => $s): ?>
             <figure class="banner-slide<?= $k === 0 ? ' active' : '' ?>" aria-hidden="<?= $k === 0 ? 'false' : 'true' ?>">
-                <img src="<?= e($s['src']) ?>" srcset="<?= e($s['small']) ?> 1000w, <?= e($s['src']) ?> 2000w" sizes="100vw" alt="<?= e((string) $s['caption']) ?>" style="<?= $pos($s) ?>"<?= $k > 0 ? ' loading="lazy"' : ' fetchpriority="high"' ?>>
+                <img src="<?= e($s['src']) ?>" srcset="<?= e($s['small']) ?> 1000w, <?= e($s['src']) ?> 2400w" sizes="100vw" alt="<?= e((string) $s['caption']) ?>" style="<?= $pos($s) ?>"<?= $k > 0 ? ' loading="lazy"' : ' fetchpriority="high"' ?>>
                 <?php if ($s['caption']): ?><figcaption class="hero-caption"><?= e($s['caption']) ?></figcaption><?php endif; ?>
             </figure>
         <?php endforeach; ?>

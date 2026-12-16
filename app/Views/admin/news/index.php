@@ -1,5 +1,5 @@
 <div class="admin-head">
-    <h1>News &amp; notices</h1>
+    <h1>News and Notices</h1>
     <a class="btn btn-accent" href="<?= url('/admin/news/new') ?>">New post</a>
 </div>
 <?php if ($items): ?>

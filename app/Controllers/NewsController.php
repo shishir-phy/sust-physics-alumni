@@ -17,7 +17,7 @@ final class NewsController
     {
         $p = paginate((int) DB::value("SELECT COUNT(*) FROM news WHERE status = 'published'"), 12);
         $items = DB::all("SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC LIMIT {$p['limit']} OFFSET {$p['offset']}");
-        view('news/index', ['title' => 'News & notices', 'items' => $items, 'p' => $p]);
+        view('news/index', ['title' => 'News and Notices', 'items' => $items, 'p' => $p]);
     }
 
     public function show(string $slug): void

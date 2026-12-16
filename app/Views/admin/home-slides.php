@@ -1,6 +1,12 @@
 <div class="admin-head">
     <h1>Homepage photos</h1>
-    <a class="btn" href="<?= url('/') ?>" target="_blank" rel="noopener">View homepage</a>
+    <span class="row-actions">
+        <form method="post" action="<?= url('/admin/homepage/restore') ?>" class="inline-form">
+            <?= csrf_field() ?>
+            <button type="submit" class="btn" data-confirm="Remove all photos below and use the built-in campus photos instead?">Use built-in photos</button>
+        </form>
+        <a class="btn" href="<?= url('/') ?>" target="_blank" rel="noopener">View homepage</a>
+    </span>
 </div>
 <p class="muted">These photos rotate behind the welcome message at the top of the homepage. Wide landscape photos work best (at least 2000 px wide). The banner is wide on computers and taller on phones, so drag each photo to keep the important part in the middle.</p>
 <form method="post" action="<?= url('/admin/homepage') ?>" enctype="multipart/form-data" class="form">

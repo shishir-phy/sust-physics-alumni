@@ -20,10 +20,6 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
         <a class="brand" href="<?= url('/') ?>" aria-label="SUST Physics Alumni Association: home">
             <?php App\Core\View::partial('brand', ['size' => 'header']); ?>
         </a>
-        <?php App\Core\View::partial('mode-toggle'); ?>
-        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" data-nav-toggle>
-            <span></span><span></span><span></span>
-        </button>
         <nav class="main-nav" data-nav>
             <a href="<?= url('/about') ?>"<?= nav_active('/about') ?>>About</a>
             <a href="<?= url('/committee') ?>"<?= nav_active('/committee') ?>>Committee</a>
@@ -33,27 +29,22 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
             <a href="<?= url('/directory') ?>"<?= nav_active('/directory') ?>>Directory</a>
             <a href="<?= url('/feed') ?>"<?= nav_active('/feed') ?>>Community</a>
             <a href="<?= url('/donate') ?>"<?= nav_active('/donate') ?>>Donate</a>
-            <span class="nav-sep"></span>
-            <?php if ($user): ?>
-                <?php if (can_manage()): ?>
-                    <a href="<?= url('/admin') ?>"<?= nav_active('/admin') ?>><?= $user['role'] === 'admin' ? 'Admin' : 'EC panel' ?></a>
-                <?php endif; ?>
-                <?php $unread = App\Core\Feed::unreadCount((int) $user['id']); ?>
-                <a href="<?= url('/notifications') ?>" class="nav-bell<?= $unread ? ' has-unread' : '' ?><?= current_path() === '/notifications' ? ' active' : '' ?>" aria-label="Notifications<?= $unread ? ' (' . $unread . ' new)' : '' ?>" title="Notifications">
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
-                    <span class="nav-bell-label">Notifications</span>
-                    <?php if ($unread): ?><span class="bell-count"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?>
-                </a>
-                <a href="<?= url('/account') ?>"<?= nav_active('/account') ?>>My account</a>
-                <form method="post" action="<?= url('/logout') ?>" class="inline-form">
-                    <?= csrf_field() ?>
-                    <button type="submit" class="link-button">Log out</button>
-                </form>
-            <?php else: ?>
-                <a href="<?= url('/login') ?>"<?= nav_active('/login') ?>>Log in</a>
-                <a href="<?= url('/register') ?>" class="btn btn-sm btn-accent">Join</a>
+            <?php if (!$user): ?>
+                <a href="<?= url('/login') ?>" class="nav-mobile-only<?= current_path() === '/login' ? ' active' : '' ?>">Log in</a>
             <?php endif; ?>
         </nav>
+        <div class="header-actions">
+            <?php if ($user): ?>
+                <?php App\Core\View::partial('user-menu', ['user' => $user]); ?>
+            <?php else: ?>
+                <?php App\Core\View::partial('mode-toggle'); ?>
+                <a href="<?= url('/login') ?>" class="header-login<?= current_path() === '/login' ? ' active' : '' ?>">Log in</a>
+                <a href="<?= url('/register') ?>" class="btn btn-sm btn-accent header-join">Join</a>
+            <?php endif; ?>
+        </div>
+        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" data-nav-toggle>
+            <span></span><span></span><span></span>
+        </button>
     </div>
 </header>
 

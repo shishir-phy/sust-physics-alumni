@@ -7,7 +7,7 @@ namespace App\Core;
  * Route guards:
  *  guest    - not logged in
  *  auth     - logged in (any account status)
- *  approved - account approved by an admin (Guests and Expired included)
+ *  approved - account approved by an admin (non-members and expired members included)
  *  member   - approved with a valid subscription (or admin): directory, jobs, RSVP
  *  ec       - executive committee member or admin: news, events, job approvals
  *  admin    - admin only

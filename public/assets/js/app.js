@@ -29,6 +29,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // User menu: close on outside click, Escape, or when the mobile menu opens.
+    const menus = [...document.querySelectorAll('[data-user-menu]')];
+    if (menus.length) {
+        document.addEventListener('click', (ev) => menus.forEach((m) => { if (m.open && !m.contains(ev.target)) m.open = false; }));
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key !== 'Escape') return;
+            menus.forEach((m) => { if (m.open) { m.open = false; m.querySelector('summary')?.focus(); } });
+        });
+        menus.forEach((m) => m.addEventListener('toggle', () => {
+            if (m.open && nav && nav.classList.contains('open')) { nav.classList.remove('open'); toggle?.setAttribute('aria-expanded', 'false'); }
+        }));
+        toggle?.addEventListener('click', () => menus.forEach((m) => { m.open = false; }));
+    }
+
     document.querySelectorAll('[data-dismiss]').forEach((btn) => {
         btn.addEventListener('click', () => btn.closest('.alert')?.remove());
     });
