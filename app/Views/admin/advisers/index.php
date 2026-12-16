@@ -1,5 +1,4 @@
 <?php use App\Core\View; ?>
-<p><a href="<?= url('/admin/committee') ?>">&larr; Committees</a></p>
 <div class="admin-head">
     <h1>Advisers</h1>
     <a class="btn btn-accent" href="<?= url('/admin/advisers/new') ?>">Add adviser</a>

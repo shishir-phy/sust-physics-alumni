@@ -5,7 +5,6 @@ $status = ['current' => ['badge-success', 'Current'], 'draft' => ['badge-warning
     <h1>Executive committees</h1>
     <div class="row-actions">
         <a class="btn" href="<?= url('/admin/committee/positions') ?>">List of posts</a>
-        <a class="btn" href="<?= url('/admin/advisers') ?>">Advisers</a>
         <a class="btn" href="<?= url('/admin/committee/new?past=1') ?>">Add a past committee</a>
         <a class="btn btn-accent" href="<?= url('/admin/committee/new') ?>"><?= $current ? 'Prepare the next committee' : 'Create a committee' ?></a>
     </div>

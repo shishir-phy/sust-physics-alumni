@@ -1,6 +1,6 @@
 <p><a href="<?= url('/admin/committee') ?>">&larr; Committees</a></p>
 <h1>List of committee posts</h1>
-<p class="muted">The standard posts, in the order they appear. Changing this list only affects committees you fill from now on: committees already entered keep their own posts. Advisers are not part of the committee: they have their own list under <a href="<?= url('/admin/advisers') ?>">Advisers</a>.</p>
+<p class="muted">The standard posts, in the order they appear. Changing this list only affects committees you fill from now on: committees already entered keep their own posts.</p>
 <form method="post" action="<?= url('/admin/committee/positions') ?>" class="card form">
     <?= csrf_field() ?>
     <div class="table-wrap">
