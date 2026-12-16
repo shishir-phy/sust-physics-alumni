@@ -53,7 +53,7 @@ $left = array_filter($people, fn ($p) => $p['served_until'] !== null);
         $sub = $p['user_id'] ? Membership::isSubscribed($p) : false; ?>
         <tr>
             <td><strong><?= e($p['position']) ?></strong><?= $p['served_from'] ? '<br><span class="muted small">since ' . e(format_date($p['served_from'])) . '</span>' : '' ?></td>
-            <td><?= e($p['name']) ?><?= $p['session'] ? '<br><span class="muted small">Session ' . e($p['session']) . '</span>' : '' ?></td>
+            <?php $ses = $p['user_id'] ? $p['user_session'] : $p['session']; ?><td><?= e($p['name']) ?><?= $ses ? '<br><span class="muted small">Session ' . e($ses) . '</span>' : '' ?></td>
             <td class="small"><?= $p['user_id'] ? '<a href="' . url('/admin/members/' . $p['user_id']) . '">' . e($p['user_email']) . '</a>' : '<span class="muted">No account</span>' ?></td>
             <td class="small">
                 <?php if ($c['status'] !== 'current'): ?><span class="muted">When current</span>

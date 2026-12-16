@@ -40,7 +40,7 @@ final class Committee
     public static function people(int $committeeId, bool $activeOnly = false): array
     {
         return DB::all('SELECT m.*, u.photo AS user_photo, u.organization, u.designation, u.full_name AS user_name,
-                               u.email AS user_email, u.session AS user_session, u.membership_type, u.membership_paid_until
+                               u.email AS user_email, u.session AS user_session, u.phone AS user_phone, u.show_email, u.show_phone, u.membership_type, u.membership_paid_until
                         FROM committee_members m LEFT JOIN users u ON u.id = m.user_id
                         WHERE m.committee_id = ?' . ($activeOnly ? ' AND m.served_until IS NULL' : '') . '
                         ORDER BY m.served_until IS NOT NULL, m.sort_order, m.id', [$committeeId]);
@@ -79,6 +79,19 @@ final class Committee
             return [$m[1] . '-01-01', $end . '-12-31'];
         }
         return [null, null];
+    }
+
+    /** Public contact details: from the profile (only if the member shows them), else as typed for people without an account. */
+    public static function contact(array $p): array
+    {
+        if (!empty($p['user_id'])) {
+            return [
+                'session' => $p['user_session'] ?? null,
+                'email'   => !empty($p['show_email']) ? ($p['user_email'] ?? null) : null,
+                'phone'   => !empty($p['show_phone']) ? ($p['user_phone'] ?? null) : null,
+            ];
+        }
+        return ['session' => $p['session'] ?? null, 'email' => $p['email'] ?? null, 'phone' => $p['phone'] ?? null];
     }
 
     /** Photo to show for a person: committee photo, else profile photo. */

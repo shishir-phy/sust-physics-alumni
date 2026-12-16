@@ -348,9 +348,10 @@ final class CommitteeController
             'name'         => $user ? $user['full_name'] : $name,
             'position'     => $position,
             'is_ec'        => 1,
-            'session'      => $n('session') ?? ($user['session'] ?? null),
-            'email'        => $n('email'),
-            'phone'        => $n('phone'),
+            // Members: session, email and phone come from their profile.
+            'session'      => $user ? null : $n('session'),
+            'email'        => $user ? null : $n('email'),
+            'phone'        => $user ? null : $n('phone'),
             'sort_order'   => (int) $sort,
             'served_from'  => $from ?: null,
             'served_until' => $until ?: null,

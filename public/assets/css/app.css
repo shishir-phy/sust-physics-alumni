@@ -1299,3 +1299,5 @@ main :is(.error-page, .empty, .center, .about-values, .text-center) p:not(#_), m
 .past-committee p { margin: 0 0 .2rem; }
 .person-card .served-note { font-size: .8rem; color: var(--muted); }
 .section-advisers { padding-top: 0; }
+.no-account-fields { border-top: 1px dashed var(--line-strong); margin-top: .75rem; padding-top: .75rem; }
+.form .input-narrow { max-width: 10rem; }

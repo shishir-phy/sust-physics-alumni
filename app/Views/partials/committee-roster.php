@@ -6,18 +6,19 @@ $serving = array_values(array_filter($people, fn ($p) => $p['served_until'] === 
 $ec = $serving;
 $left = array_values(array_filter($people, fn ($p) => $p['served_until'] !== null));
 $card = function (array $m) {
+    $ct = Committee::contact($m);
     ?>
     <div class="card person-card">
         <?php View::partial('avatar', ['photo' => Committee::photo($m), 'name' => $m['name'], 'size' => 'xl']); ?>
         <h3><?= e($m['name']) ?></h3>
         <p class="position"><?= e($m['position']) ?></p>
-        <?php if ($m['session'] ?: $m['user_session']): ?><p class="muted small">Session <?= e($m['session'] ?: $m['user_session']) ?></p><?php endif; ?>
+        <?php if ($ct['session']): ?><p class="muted small">Session <?= e($ct['session']) ?></p><?php endif; ?>
         <?php if ($m['designation'] || $m['organization']): ?>
             <p class="muted small"><?= e(trim(($m['designation'] ?? '') . ', ' . ($m['organization'] ?? ''), ', ')) ?></p>
         <?php endif; ?>
         <?php if ($m['served_from']): ?><p class="served-note">Since <?= e(format_date($m['served_from'])) ?></p><?php endif; ?>
-        <?php if ($m['email']): ?><p class="small"><a href="mailto:<?= e($m['email']) ?>"><?= e($m['email']) ?></a></p><?php endif; ?>
-        <?php if ($m['phone']): ?><p class="small"><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $m['phone'])) ?>"><?= e($m['phone']) ?></a></p><?php endif; ?>
+        <?php if ($ct['email']): ?><p class="small"><a href="mailto:<?= e($ct['email']) ?>"><?= e($ct['email']) ?></a></p><?php endif; ?>
+        <?php if ($ct['phone']): ?><p class="small"><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $ct['phone'])) ?>"><?= e($ct['phone']) ?></a></p><?php endif; ?>
     </div>
     <?php
 };

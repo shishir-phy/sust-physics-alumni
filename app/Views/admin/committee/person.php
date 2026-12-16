@@ -32,29 +32,33 @@ $action = $row['id'] ? url('/admin/committee/people/' . $row['id']) : url('/admi
             <?php if (!$allowName): ?><small class="muted">Only members with an active subscription are listed.</small><?php endif; ?>
             <?= field_error('user_id') ?>
         </label>
+        <p class="muted small">Session, email and phone come from the member’s profile. Email and phone are shown only if the member allows it in their privacy settings.</p>
         <?php if ($allowName): ?>
-            <label>Name <small class="muted">(only for someone without an account)</small>
-                <input type="text" name="name" value="<?= $row['user_id'] ? '' : $v('name') ?>" maxlength="150">
-                <?= field_error('name') ?>
-            </label>
+            <div class="no-account-fields">
+                <p class="small"><strong>Someone without an account</strong> (leave the list above on “no account”):</p>
+                <div class="grid-2">
+                    <label>Name
+                        <input type="text" name="name" value="<?= $row['user_id'] ? '' : $v('name') ?>" maxlength="150">
+                        <?= field_error('name') ?>
+                    </label>
+                    <label>Session
+                        <input type="text" name="session" value="<?= $row['user_id'] ? '' : $v('session') ?>" maxlength="20" placeholder="2005-06">
+                    </label>
+                    <label>Public email <small class="muted">(optional)</small>
+                        <input type="email" name="email" value="<?= $row['user_id'] ? '' : $v('email') ?>" maxlength="190">
+                        <?= field_error('email') ?>
+                    </label>
+                    <label>Phone <small class="muted">(optional, shown publicly)</small>
+                        <input type="text" name="phone" value="<?= $row['user_id'] ? '' : $v('phone') ?>" maxlength="30">
+                    </label>
+                </div>
+            </div>
         <?php endif; ?>
     </fieldset>
 
-    <div class="grid-2">
-        <label>Session <small class="muted">(blank = from their profile)</small>
-            <input type="text" name="session" value="<?= $v('session') ?>" maxlength="20" placeholder="2005-06">
-        </label>
-        <label>Public email <small class="muted">(optional)</small>
-            <input type="email" name="email" value="<?= $v('email') ?>" maxlength="190">
-            <?= field_error('email') ?>
-        </label>
-        <label>Phone <small class="muted">(optional, shown publicly)</small>
-            <input type="text" name="phone" value="<?= $v('phone') ?>" maxlength="30">
-        </label>
-        <label>Order <small class="muted">(blank = order of the post list)</small>
-            <input type="number" name="sort_order" value="<?= $v('sort_order') ?>">
-        </label>
-    </div>
+    <label>Order <small class="muted">(blank = order of the post list)</small>
+        <input type="number" name="sort_order" value="<?= $v('sort_order') ?>" class="input-narrow">
+    </label>
     <label>Committee photo <small class="muted">(optional; otherwise their profile photo is used)</small>
         <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
         <?= field_error('photo') ?>

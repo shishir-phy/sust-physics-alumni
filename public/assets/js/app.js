@@ -442,3 +442,13 @@ document.addEventListener('DOMContentLoaded', () => {
         filter.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
     }
 });
+
+// Committee person form (past committees): show the no-account fields only when no member is chosen.
+document.addEventListener('DOMContentLoaded', () => {
+    const select = document.querySelector('[data-member-select]');
+    const box = document.querySelector('.no-account-fields');
+    if (!select || !box) return;
+    const sync = () => { box.hidden = select.value !== ''; };
+    select.addEventListener('change', sync);
+    sync();
+});
