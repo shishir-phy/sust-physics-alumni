@@ -1213,3 +1213,5 @@ html[data-mode=dark] .member-map .leaflet-tile { filter: brightness(.75) contras
     .comment-form .text-tools { margin-right: auto; }
 }
 .comment-form textarea { min-width: 0; }
+.site-footer .footer-contact { display: flex; align-items: flex-start; gap: .5rem; }
+.site-footer .footer-contact .icon { flex: none; }
