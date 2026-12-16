@@ -78,7 +78,8 @@ final class DirectoryController
     public function show(string $id): void
     {
         $person = DB::one("SELECT * FROM users WHERE id = ? AND status = 'active' AND show_in_directory = 1", [(int) $id]) ?? abort(404);
-        $committee = DB::all('SELECT position, term FROM committee_members WHERE user_id = ? ORDER BY is_current DESC, term DESC', [$person['id']]);
+        $committee = DB::all("SELECT m.position, c.term, c.slug FROM committee_members m JOIN committees c ON c.id = m.committee_id
+                               WHERE m.user_id = ? AND c.status <> 'draft' ORDER BY c.status = 'current' DESC, c.term DESC", [$person['id']]);
         view('directory/show', ['title' => $person['full_name'], 'person' => $person, 'committee' => $committee]);
     }
 }

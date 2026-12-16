@@ -72,7 +72,8 @@ final class Membership
         $id = (int) $u['id'];
         if (!array_key_exists($id, self::$ecCache)) {
             self::$ecCache[$id] = (bool) DB::value(
-                'SELECT COUNT(*) FROM committee_members WHERE user_id = ? AND is_current = 1', [$id]
+                "SELECT COUNT(*) FROM committee_members m JOIN committees c ON c.id = m.committee_id
+                 WHERE m.user_id = ? AND c.status = 'current' AND m.is_ec = 1 AND m.served_until IS NULL", [$id]
             );
         }
         return self::$ecCache[$id];

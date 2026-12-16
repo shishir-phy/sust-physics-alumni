@@ -27,7 +27,7 @@ $p = $person;
                 <?php if ($p['show_email']): ?><dt>Email</dt><dd><a href="mailto:<?= e($p['email']) ?>"><?= e($p['email']) ?></a></dd><?php endif; ?>
                 <?php if ($p['show_phone'] && $p['phone']): ?><dt>Phone</dt><dd><a href="tel:<?= e($p['phone']) ?>"><?= e($p['phone']) ?></a></dd><?php endif; ?>
                 <?php if ($p['linkedin_url']): ?><dt>LinkedIn</dt><dd><a href="<?= e($p['linkedin_url']) ?>" rel="noopener nofollow" target="_blank">Profile</a></dd><?php endif; ?>
-                <?php foreach ($committee as $c): ?><dt>Committee</dt><dd><?= e($c['position']) ?>, <?= e($c['term']) ?></dd><?php endforeach; ?>
+                <?php foreach ($committee as $c): ?><dt>Committee</dt><dd><?= e($c['position']) ?>, <a href="<?= url('/committee/' . $c['slug']) ?>"><?= e($c['term']) ?></a></dd><?php endforeach; ?>
             </dl>
             <?php if ($p['bio']): ?><hr><div class="prose"><?= format_text($p['bio']) ?></div><?php endif; ?>
             <?php if (!$p['show_email'] && !($p['show_phone'] && $p['phone'])): ?>

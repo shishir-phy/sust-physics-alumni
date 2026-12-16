@@ -26,6 +26,7 @@ $router->get('/about', [PageController::class, 'about']);
 $router->get('/contact', [PageController::class, 'contact']);
 $router->get('/membership', [PageController::class, 'membership']);
 $router->get('/committee', [CommitteeController::class, 'index']);
+$router->get('/committee/{slug}', [CommitteeController::class, 'show']);
 $router->get('/news', [NewsController::class, 'index']);
 $router->get('/news/{slug}', [NewsController::class, 'show']);
 $router->get('/events', [EventController::class, 'index']);
@@ -126,10 +127,18 @@ $router->post('/admin/members/{id}/joined', [AdminController::class, 'joinedUpda
 $router->get('/admin/committee', [CommitteeController::class, 'adminIndex'], ['admin']);
 $router->get('/admin/committee/new', [CommitteeController::class, 'create'], ['admin']);
 $router->post('/admin/committee', [CommitteeController::class, 'store'], ['admin']);
-$router->post('/admin/committee/current', [CommitteeController::class, 'setCurrentTerm'], ['admin']);
+$router->get('/admin/committee/positions', [CommitteeController::class, 'positions'], ['admin']);
+$router->post('/admin/committee/positions', [CommitteeController::class, 'savePositions'], ['admin']);
+$router->get('/admin/committee/people/{id}/edit', [CommitteeController::class, 'personEdit'], ['admin']);
+$router->post('/admin/committee/people/{id}', [CommitteeController::class, 'personUpdate'], ['admin']);
+$router->post('/admin/committee/people/{id}/delete', [CommitteeController::class, 'personDelete'], ['admin']);
+$router->get('/admin/committee/{id}', [CommitteeController::class, 'manage'], ['admin']);
 $router->get('/admin/committee/{id}/edit', [CommitteeController::class, 'edit'], ['admin']);
 $router->post('/admin/committee/{id}', [CommitteeController::class, 'update'], ['admin']);
+$router->post('/admin/committee/{id}/activate', [CommitteeController::class, 'activate'], ['admin']);
 $router->post('/admin/committee/{id}/delete', [CommitteeController::class, 'delete'], ['admin']);
+$router->get('/admin/committee/{id}/people/new', [CommitteeController::class, 'personForm'], ['admin']);
+$router->post('/admin/committee/{id}/people', [CommitteeController::class, 'personStore'], ['admin']);
 
 $router->get('/admin/settings', [SettingsController::class, 'edit'], ['admin']);
 $router->post('/admin/settings', [SettingsController::class, 'update'], ['admin']);

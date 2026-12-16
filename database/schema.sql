@@ -83,20 +83,52 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 -- ---------------------------------------------------------------
 -- Executive committee
 -- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS committees (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    term        VARCHAR(20)  NOT NULL,              -- e.g. 2026-27
+    slug        VARCHAR(40)  NOT NULL,              -- page address: /committee/2026-27
+    status      ENUM('draft','current','past') NOT NULL DEFAULT 'draft',
+    starts_on   DATE NULL,
+    ends_on     DATE NULL,
+    photo       VARCHAR(255) NULL,                  -- group photo or banner
+    notes       TEXT NULL,
+    created_at  DATETIME NOT NULL,
+    updated_at  DATETIME NULL,
+    UNIQUE KEY uq_committee_term (term),
+    UNIQUE KEY uq_committee_slug (slug),
+    KEY idx_committee_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The standard list of posts. Changing it never changes past committees.
+CREATE TABLE IF NOT EXISTS committee_positions (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title       VARCHAR(100) NOT NULL,
+    sort_order  INT NOT NULL DEFAULT 0,
+    is_ec       TINYINT(1) NOT NULL DEFAULT 1,      -- 0 = adviser / honorary: listed, no EC powers
+    created_at  DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS committee_members (
     id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    committee_id INT UNSIGNED NULL,
     user_id     INT UNSIGNED NULL,                   -- link to a member account, if any
     name        VARCHAR(150) NOT NULL,
     position    VARCHAR(100) NOT NULL,               -- President, General Secretary, ...
+    is_ec       TINYINT(1) NOT NULL DEFAULT 1,       -- 0 = adviser / honorary post
     term        VARCHAR(20)  NOT NULL,               -- e.g. 2025-2027
     session     VARCHAR(20)  NULL,
     photo       VARCHAR(255) NULL,
     email       VARCHAR(190) NULL,
     phone       VARCHAR(30)  NULL,
     sort_order  INT NOT NULL DEFAULT 0,
-    is_current  TINYINT(1) NOT NULL DEFAULT 1,
+    served_from DATE NULL,                           -- set for changes during the term
+    served_until DATE NULL,                          -- set when someone leaves mid-term (kept in the record)
+    left_note   VARCHAR(150) NULL,
+    is_current  TINYINT(1) NOT NULL DEFAULT 0,       -- legacy, replaced by committees.status
     created_at  DATETIME NOT NULL,
     KEY idx_committee_current (is_current, sort_order),
+    KEY idx_cm_committee (committee_id, sort_order),
+    CONSTRAINT fk_cm_committee FOREIGN KEY (committee_id) REFERENCES committees(id) ON DELETE CASCADE,
     CONSTRAINT fk_committee_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
