@@ -22,8 +22,18 @@ final class AuthController
         view('auth/register', ['title' => 'Join the alumni network']);
     }
 
+    public const REGISTRATIONS_PER_IP_PER_HOUR = 5;
+
     public function register(): void
     {
+        // Honeypot: a hidden field only bots fill in.
+        if (!empty($_POST['website'])) {
+            redirect('/register');
+        }
+        if ((int) DB::value('SELECT COUNT(*) FROM users WHERE registered_ip = ? AND created_at > (NOW() - INTERVAL 1 HOUR)', [client_ip()]) >= self::REGISTRATIONS_PER_IP_PER_HOUR) {
+            flash('error', 'Too many new accounts from your network in the last hour. Please try again later.');
+            redirect('/register');
+        }
         $data = $_POST;
         $data['email'] = strtolower(trim((string) ($data['email'] ?? '')));
         $thisYear = (int) date('Y');
@@ -74,6 +84,7 @@ final class AuthController
             'organization'    => $nullable('organization'),
             'designation'     => $nullable('designation'),
             'profession'      => $nullable('profession'),
+            'registered_ip'   => client_ip(),
             'created_at'      => now(),
         ]);
 
@@ -149,7 +160,9 @@ final class AuthController
         }
 
         $user = $email !== '' ? DB::one('SELECT * FROM users WHERE email = ?', [$email]) : null;
-        if (!$user || !password_verify($password, $user['password_hash'])) {
+        // Check a dummy hash for unknown emails so response time doesn't reveal who is registered.
+        $valid = password_verify($password, $user['password_hash'] ?? '$2y$10$3RFR2YimONLv9368Mad2DuIwHZyXsGBXlVhWuBIHke9WLZw340iHy');
+        if (!$user || !$valid) {
             Auth::recordFailure($email);
             Session::withInput(['email' => $email]);
             flash('error', 'Incorrect email or password.');
@@ -165,7 +178,8 @@ final class AuthController
         }
 
         if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
-            DB::update('users', ['password_hash' => password_hash($password, PASSWORD_DEFAULT)], 'id = :id', ['id' => $user['id']]);
+            $user['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+            DB::update('users', ['password_hash' => $user['password_hash']], 'id = :id', ['id' => $user['id']]);
         }
         Auth::clearFailures($email);
         Auth::login($user);

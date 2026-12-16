@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS users (
     organization       VARCHAR(150) NULL,
     designation        VARCHAR(150) NULL,
     profession         VARCHAR(80)  NULL,            -- Academia, Industry, Government, ...
+    registered_ip      VARCHAR(45)  NULL,            -- network the account was created from (sign-up limit)
     bio                TEXT NULL,
     photo              VARCHAR(255) NULL,
     linkedin_url       VARCHAR(255) NULL,
@@ -58,6 +59,7 @@ CREATE TABLE IF NOT EXISTS users (
     KEY idx_users_session (session),
     KEY idx_users_country (country),
     KEY idx_users_membership (membership_type, membership_paid_until),
+    KEY idx_users_registered_ip (registered_ip, created_at),
     UNIQUE KEY uq_users_member_id (member_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

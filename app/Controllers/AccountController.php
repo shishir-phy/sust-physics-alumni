@@ -110,12 +110,10 @@ final class AccountController
             Session::withInput([], $v->errors());
             redirect('/account/password');
         }
-        DB::update('users', [
-            'password_hash' => password_hash((string) $_POST['password'], PASSWORD_DEFAULT),
-            'updated_at'    => now(),
-        ], 'id = :id', ['id' => $u['id']]);
-        Session::regenerate();
-        flash('success', 'Your password has been changed.');
+        $hash = password_hash((string) $_POST['password'], PASSWORD_DEFAULT);
+        DB::update('users', ['password_hash' => $hash, 'updated_at' => now()], 'id = :id', ['id' => $u['id']]);
+        Auth::refreshFingerprint($hash);
+        flash('success', 'Your password has been changed. Any other devices were logged out.');
         redirect('/account');
     }
 }
