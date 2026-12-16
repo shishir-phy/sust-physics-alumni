@@ -35,6 +35,13 @@ final class PageController
         view('pages/coming-soon', ['title' => current_path() === '/donate' ? 'Donate' : 'Coming soon']);
     }
 
+    /** Renders Markdown for the editor's Preview tab. */
+    public function markdownPreview(): void
+    {
+        header('Content-Type: text/html; charset=utf-8');
+        echo markdown((string) ($_POST['text'] ?? ''));
+    }
+
     public function membership(): void
     {
         view('pages/membership', ['title' => 'Membership']);

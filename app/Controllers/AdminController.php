@@ -38,7 +38,7 @@ final class AdminController
             $where[] = $sub;
         } elseif ($plan === 'life') {
             $where[] = "membership_type = 'life'";
-        } elseif ($plan === 'guest') {
+        } elseif ($plan === 'nonmember') {
             $where[] = "membership_type = 'none'";
         } elseif ($plan === 'expired') {
             $where[] = "membership_type = 'general' AND NOT $sub";
@@ -172,7 +172,7 @@ final class AdminController
             $msg = $m['full_name'] . ' is a General member, paid until 31 Dec ' . $year . '.';
         } elseif ($type === 'none') {
             DB::update('users', ['membership_type' => 'none', 'membership_paid_until' => null, 'updated_at' => now()], 'id = :id', ['id' => $m['id']]);
-            $msg = $m['full_name'] . ' is now a Guest (no subscription).';
+            $msg = $m['full_name'] . ' is now a non-member (no subscription).';
         } else {
             flash('error', 'Choose a membership type, and a paid-until year for General membership.');
             redirect('/admin/members/' . $m['id']);

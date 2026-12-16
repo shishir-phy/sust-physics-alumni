@@ -1,15 +1,29 @@
 <?php
+use App\Controllers\EventController;
 use App\Core\Membership;
+use App\Core\View;
 $u = auth();
-$member = is_member();
+$type = EventController::attendeeType($u, $event);
 $active = $mine && $mine['status'] !== 'cancelled';
 $statusText = [
     'confirmed'         => ['badge-success', 'You’re registered'],
-    'awaiting_payment'  => ['badge-warning', 'Seat held: waiting for your payment'],
+    'awaiting_payment'  => ['badge-warning', 'Place held: waiting for your payment'],
     'payment_submitted' => ['badge-warning', 'Payment submitted: waiting for verification'],
 ];
+$fee = fn ($x) => (float) $x > 0 ? e(money($x)) : 'Free';
+$maxGuests = (int) $event['max_guests'];
+$anyFee = (float) $event['member_fee'] + (float) $event['nonmember_fee'] + (float) $event['adult_guest_fee'] + (float) $event['child_guest_fee'] > 0;
+$guestsText = function (int $a, int $c): string {
+    $parts = [];
+    if ($a) { $parts[] = $a . ' adult' . ($a > 1 ? 's' : ''); }
+    if ($c) { $parts[] = $c . ' child' . ($c > 1 ? 'ren' : ''); }
+    return $parts ? 'You + ' . implode(' and ', $parts) : 'Just you';
+};
 ?>
-<section class="page-head">
+<?php if ($images): ?>
+    <section class="banner-wrap"><div class="container"><?php View::partial('banner-slideshow', ['images' => $images]); ?></div></section>
+<?php endif; ?>
+<section class="page-head<?= $images ? ' page-head-tight' : '' ?>">
     <div class="container">
         <p class="muted small"><a href="<?= url('/events') ?>">Events</a></p>
         <h1><?= e($event['title']) ?></h1>
@@ -20,19 +34,31 @@ $statusText = [
 </section>
 <section class="section">
     <div class="container event-layout">
-        <div>
-            <?php if ($event['cover_image']): ?><img class="article-cover" src="<?= e(url('uploads/' . $event['cover_image'])) ?>" alt=""><?php endif; ?>
-            <div class="prose"><?= format_text($event['description']) ?></div>
-        </div>
+        <div class="prose prose-justify"><?= markdown($event['description']) ?></div>
         <aside>
             <div class="card">
                 <dl class="details details-stacked">
                     <dt>When</dt>
                     <dd><?= e(format_date($event['starts_at'], 'l, j F Y')) ?><br><?= e(format_date($event['starts_at'], 'g:i a')) ?><?= $event['ends_at'] ? ' – ' . e(format_date($event['ends_at'], date('Y-m-d', strtotime($event['ends_at'])) === date('Y-m-d', strtotime($event['starts_at'])) ? 'g:i a' : 'j M, g:i a')) : '' ?></dd>
                     <?php if ($event['venue']): ?><dt>Where</dt><dd><?= e($event['venue']) ?></dd><?php endif; ?>
-                    <dt>Fee</dt>
-                    <dd><?= (float) $event['fee'] > 0 ? e(money($event['fee'])) . ' per member' : 'Free' ?><?= (int) $event['max_guests'] > 0 ? '<br>' . ((float) $event['guest_fee'] > 0 ? e(money($event['guest_fee'])) . ' per guest' : 'Guests free') . ' (up to ' . (int) $event['max_guests'] . ')' : '' ?></dd>
-                    <?php if ($event['capacity']): ?><dt>Seats left</dt><dd><?= max(0, (int) $event['capacity'] - $taken) ?> of <?= (int) $event['capacity'] ?></dd><?php endif; ?>
+                    <dt>Registration fee</dt>
+                    <dd>
+                        <table class="fee-table">
+                            <tr><td>Members</td><td><?= $fee($event['member_fee']) ?></td></tr>
+                            <?php if ((int) $event['open_to_nonmembers']): ?>
+                                <tr><td>Non-members</td><td><?= $fee($event['nonmember_fee']) ?></td></tr>
+                            <?php endif; ?>
+                            <?php if ($maxGuests): ?>
+                                <tr><td>Adult guest</td><td><?= $fee($event['adult_guest_fee']) ?></td></tr>
+                                <tr><td>Child guest</td><td><?= $fee($event['child_guest_fee']) ?></td></tr>
+                            <?php endif; ?>
+                        </table>
+                        <span class="muted small">
+                            <?= (int) $event['open_to_nonmembers'] ? 'Open to members and non-members.' : 'Members only (General and Life).' ?>
+                            <?= $maxGuests ? ' Up to ' . $maxGuests . ' guest' . ($maxGuests > 1 ? 's' : '') . ' (spouse, children…) per registration.' : '' ?>
+                        </span>
+                    </dd>
+                    <?php if ($event['capacity']): ?><dt>Places left</dt><dd><?= max(0, (int) $event['capacity'] - $taken) ?> of <?= (int) $event['capacity'] ?></dd><?php endif; ?>
                     <?php if ($event['rsvp_deadline']): ?><dt>Register by</dt><dd><?= e(format_date($event['rsvp_deadline'], 'j M Y, g:i a')) ?></dd><?php endif; ?>
                 </dl>
             </div>
@@ -41,9 +67,9 @@ $statusText = [
                 <?php if ($active): ?>
                     <?php [$cls, $txt] = $statusText[$mine['status']]; ?>
                     <p><span class="badge <?= $cls ?>"><?= $txt ?></span></p>
-                    <p class="small"><?= (int) $mine['guests'] ? 'You + ' . (int) $mine['guests'] . ' guest' . ((int) $mine['guests'] > 1 ? 's' : '') : 'Just you' ?><?= (float) $mine['amount_due'] > 0 ? ' · ' . e(money($mine['amount_due'])) : '' ?></p>
+                    <p class="small"><?= e($guestsText((int) $mine['adult_guests'], (int) $mine['child_guests'])) ?> · registered as a <?= $mine['attendee_type'] === 'member' ? 'member' : 'non-member' ?><?= (float) $mine['amount_due'] > 0 ? ' · ' . e(money($mine['amount_due'])) : '' ?></p>
                     <?php if ($mine['status'] === 'awaiting_payment'): ?>
-                        <p class="muted small">Pay <?= e(money($mine['amount_due'])) ?> by bank transfer, then submit the transaction details to confirm your seat. The payment form opens with the next update; until then, contact the committee after paying.</p>
+                        <p class="muted small">Pay <?= e(money($mine['amount_due'])) ?> by bank transfer, then submit the transaction details to confirm your place. The payment form opens with the next update; until then, contact the committee after paying.</p>
                     <?php endif; ?>
                     <?php if (in_array($mine['status'], ['confirmed', 'awaiting_payment'], true) && strtotime($event['starts_at']) > time()): ?>
                         <form method="post" action="<?= url('/events/' . $event['slug'] . '/cancel') ?>">
@@ -55,29 +81,40 @@ $statusText = [
                     <p class="muted"><?= e($closedReason) ?></p>
                 <?php elseif (!$u): ?>
                     <h3>Register</h3>
-                    <p class="muted small">Registration is for General and Life members.</p>
+                    <p class="muted small">Log in with your alumni account to register.</p>
                     <a class="btn btn-accent btn-block" href="<?= url('/login') ?>">Log in to register</a>
-                <?php elseif (!$member): ?>
+                    <p class="small center"><a href="<?= url('/register') ?>">Create a free account</a></p>
+                <?php elseif ($u['status'] !== 'active'): ?>
+                    <h3>Register</h3>
+                    <p class="muted small">You can register once your account is approved.</p>
+                <?php elseif ($type === null): ?>
                     <?php $renew = in_array(Membership::state($u), [Membership::EXPIRED, Membership::GRACE], true); ?>
                     <h3>Register</h3>
-                    <p class="muted small">Event registration is for General and Life members.</p>
-                    <a class="btn btn-accent btn-block" href="<?= url('/membership') ?>"><?= $u['status'] !== 'active' ? 'Membership options' : ($renew ? 'Renew to register' : 'Subscribe to register') ?></a>
+                    <p class="muted small">This event is for General and Life members.</p>
+                    <a class="btn btn-accent btn-block" href="<?= url('/membership') ?>"><?= $renew ? 'Renew to register' : 'Become a member to register' ?></a>
                 <?php else: ?>
                     <h3>Register</h3>
-                    <form method="post" action="<?= url('/events/' . $event['slug'] . '/rsvp') ?>" class="form" data-fee="<?= (float) $event['fee'] ?>" data-guest-fee="<?= (float) $event['guest_fee'] ?>">
+                    <p class="small">You’re registering as a <strong><?= $type === 'member' ? 'member' : 'non-member' ?></strong>: <?= $fee($type === 'member' ? $event['member_fee'] : $event['nonmember_fee']) ?>.</p>
+                    <form method="post" action="<?= url('/events/' . $event['slug'] . '/rsvp') ?>" class="form" data-rsvp
+                          data-base="<?= (float) ($type === 'member' ? $event['member_fee'] : $event['nonmember_fee']) ?>"
+                          data-adult="<?= (float) $event['adult_guest_fee'] ?>" data-child="<?= (float) $event['child_guest_fee'] ?>" data-max="<?= $maxGuests ?>">
                         <?= csrf_field() ?>
-                        <?php if ((int) $event['max_guests'] > 0): ?>
-                            <label>Guests (family or friends)
-                                <select name="guests" data-guests>
-                                    <?php for ($i = 0; $i <= (int) $event['max_guests']; $i++): ?><option value="<?= $i ?>"><?= $i ?></option><?php endfor; ?>
-                                </select>
-                            </label>
+                        <?php if ($maxGuests): ?>
+                            <div class="grid-2">
+                                <label>Adult guests
+                                    <select name="adult_guests" data-adults><?php for ($i = 0; $i <= $maxGuests; $i++): ?><option value="<?= $i ?>"><?= $i ?></option><?php endfor; ?></select>
+                                </label>
+                                <label>Child guests
+                                    <select name="child_guests" data-children><?php for ($i = 0; $i <= $maxGuests; $i++): ?><option value="<?= $i ?>"><?= $i ?></option><?php endfor; ?></select>
+                                </label>
+                            </div>
+                            <p class="field-error" data-guest-error hidden>Up to <?= $maxGuests ?> guest<?= $maxGuests > 1 ? 's' : '' ?> in total.</p>
                         <?php endif; ?>
-                        <label>Note <small class="muted">(optional, e.g. dietary needs)</small>
+                        <label>Note <small class="muted">(optional, e.g. dietary needs, children’s ages)</small>
                             <input type="text" name="note" maxlength="255">
                         </label>
-                        <?php if ((float) $event['fee'] > 0 || (float) $event['guest_fee'] > 0): ?>
-                            <p class="small">Total: <strong data-total><?= e(money($event['fee'])) ?></strong>, paid by bank transfer.</p>
+                        <?php if ($anyFee): ?>
+                            <p class="small">Total: <strong data-total><?= e(money($type === 'member' ? $event['member_fee'] : $event['nonmember_fee'])) ?></strong>, paid by bank transfer.</p>
                         <?php endif; ?>
                         <button class="btn btn-accent btn-block" type="submit">Register</button>
                     </form>

@@ -57,12 +57,12 @@ $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
                         case Membership::LIFE: ?>Thank you for being a life member.<?php break;
                         case Membership::ACTIVE: ?>Paid until <?= e(format_date($user['membership_paid_until'])) ?>.<?php break;
                         case Membership::GRACE: ?>Your paid year has ended. Renew by <?= e(Membership::graceEnd(new DateTimeImmutable($user['membership_paid_until']))->format('j M Y')) ?> to keep access.<?php break;
-                        case Membership::EXPIRED: ?>Your membership expired on <?= e(format_date($user['membership_paid_until'])) ?>. Renew to use the directory, job board and event registration again.<?php break;
-                        default: ?>You have a free Guest account. Subscribe to use the alumni directory, job board and event registration.<?php
+                        case Membership::EXPIRED: ?>Your membership expired on <?= e(format_date($user['membership_paid_until'])) ?>. Renew to use the directory and job board, and to get member prices for events.<?php break;
+                        default: ?>You have a free account but no membership yet. Subscribe to use the alumni directory and job board, and to register for events at the member fee.<?php
                     endswitch; ?>
                     </p>
                 </div>
-                <?php if ($mstate === Membership::GUEST): ?>
+                <?php if ($mstate === Membership::NON_MEMBER): ?>
                     <a class="btn btn-accent" href="<?= url('/membership') ?>">Subscribe</a>
                 <?php elseif ($mstate === Membership::EXPIRED || $mstate === Membership::GRACE): ?>
                     <a class="btn btn-accent" href="<?= url('/membership') ?>">Renew</a>

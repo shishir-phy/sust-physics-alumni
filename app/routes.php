@@ -53,7 +53,7 @@ $router->post('/account/password', [AccountController::class, 'updatePassword'],
 // ---------------------------------------------------------------- subscribed members
 $router->get('/directory', [DirectoryController::class, 'index'], ['member']);
 $router->get('/directory/{id}', [DirectoryController::class, 'show'], ['member']);
-$router->post('/events/{slug}/rsvp', [EventController::class, 'rsvp'], ['member']);
+$router->post('/events/{slug}/rsvp', [EventController::class, 'rsvp'], ['approved']); // members, or non-members when the event allows
 $router->post('/events/{slug}/cancel', [EventController::class, 'cancelRsvp'], ['approved']);
 $router->get('/jobs', [JobController::class, 'index'], ['member']);
 $router->get('/jobs/mine', [JobController::class, 'mine'], ['member']);
@@ -66,6 +66,7 @@ $router->post('/jobs/{id}/close', [JobController::class, 'close'], ['member']);
 
 // ---------------------------------------------------------------- EC + admin
 $router->get('/admin', [AdminController::class, 'dashboard'], ['ec']);
+$router->post('/admin/markdown-preview', [PageController::class, 'markdownPreview'], ['ec']);
 $router->get('/admin/news', [NewsController::class, 'adminIndex'], ['ec']);
 $router->get('/admin/news/new', [NewsController::class, 'create'], ['ec']);
 $router->post('/admin/news', [NewsController::class, 'store'], ['ec']);

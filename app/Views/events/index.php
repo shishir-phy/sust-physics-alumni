@@ -1,7 +1,7 @@
 <section class="page-head">
     <div class="container">
         <h1>Events</h1>
-        <p class="lead">Reunions, seminars and get-togethers. <?= is_member() ? 'Open an event to register.' : 'Registration is open to General and Life members.' ?></p>
+        <p class="lead">Reunions, seminars and get-togethers. Open an event to see the fees and register.</p>
     </div>
 </section>
 <section class="section">
@@ -11,6 +11,9 @@
             <div class="event-list">
                 <?php foreach ($upcoming as $ev): ?>
                     <a class="card event-row" href="<?= url('/events/' . $ev['slug']) ?>">
+                        <?php if ($ev['thumb']): ?>
+                            <img class="event-thumb" src="<?= e(url('uploads/' . $ev['thumb'])) ?>" alt="" loading="lazy">
+                        <?php endif; ?>
                         <div class="date-badge">
                             <span><?= e(date('M', strtotime($ev['starts_at']))) ?></span>
                             <strong><?= e(date('j', strtotime($ev['starts_at']))) ?></strong>
@@ -21,8 +24,9 @@
                             <?php if ($ev['summary']): ?><p><?= e($ev['summary']) ?></p><?php endif; ?>
                         </div>
                         <div class="event-row-meta small">
-                            <strong><?= (float) $ev['fee'] > 0 ? e(money($ev['fee'])) : 'Free' ?></strong>
-                            <?php if ($ev['capacity']): ?><span class="muted"><?= max(0, (int) $ev['capacity'] - (int) $ev['taken']) ?> seats left</span><?php endif; ?>
+                            <strong><?= (float) $ev['member_fee'] > 0 ? e(money($ev['member_fee'])) : 'Free' ?><?= (float) $ev['member_fee'] > 0 ? ' <span class="muted">members</span>' : '' ?></strong>
+                            <?php if ((int) $ev['open_to_nonmembers']): ?><span class="muted">Open to non-members</span><?php endif; ?>
+                            <?php if ($ev['capacity']): ?><span class="muted"><?= max(0, (int) $ev['capacity'] - (int) $ev['taken']) ?> places left</span><?php endif; ?>
                         </div>
                     </a>
                 <?php endforeach; ?>

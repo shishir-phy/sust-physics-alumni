@@ -22,15 +22,162 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Event registration: live total when choosing guests.
+// Event registration: live total and guest limit.
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('form[data-fee]').forEach((form) => {
-        const sel = form.querySelector('[data-guests]');
-        const out = form.querySelector('[data-total]');
-        if (!sel || !out) return;
-        const fee = Number(form.dataset.fee), guestFee = Number(form.dataset.guestFee);
-        sel.addEventListener('change', () => {
-            out.textContent = (fee + Number(sel.value) * guestFee).toLocaleString('en-US') + ' BDT';
+    document.querySelectorAll('form[data-rsvp]').forEach((form) => {
+        const a = form.querySelector('[data-adults]'), c = form.querySelector('[data-children]');
+        const out = form.querySelector('[data-total]'), err = form.querySelector('[data-guest-error]');
+        const btn = form.querySelector('button[type=submit]');
+        const base = Number(form.dataset.base), fa = Number(form.dataset.adult), fc = Number(form.dataset.child), max = Number(form.dataset.max);
+        const update = () => {
+            const na = a ? Number(a.value) : 0, nc = c ? Number(c.value) : 0;
+            const over = na + nc > max;
+            if (err) err.hidden = !over;
+            if (btn) btn.disabled = over;
+            const total = base + na * fa + nc * fc;
+            if (out) out.textContent = total > 0 ? total.toLocaleString('en-US') + ' BDT' : 'Free';
+        };
+        [a, c].forEach((el) => el && el.addEventListener('change', update));
+    });
+});
+
+// Banner slideshow: auto-rotates, pauses on hover/focus, arrows, dots and swipe.
+document.addEventListener('DOMContentLoaded', () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('[data-slideshow]').forEach((show) => {
+        const slides = [...show.querySelectorAll('.banner-slide')];
+        const dots = [...show.querySelectorAll('[data-dot]')];
+        if (slides.length < 2) return;
+        let cur = 0, timer = null;
+        const go = (n) => {
+            cur = (n + slides.length) % slides.length;
+            slides.forEach((s, k) => { s.classList.toggle('active', k === cur); s.setAttribute('aria-hidden', k === cur ? 'false' : 'true'); });
+            dots.forEach((d, k) => d.classList.toggle('active', k === cur));
+        };
+        const delay = Number(show.dataset.autoplay || 0);
+        const start = () => { if (delay && !reduce) { stop(); timer = setInterval(() => go(cur + 1), delay); } };
+        const stop = () => { if (timer) clearInterval(timer); timer = null; };
+        show.querySelector('[data-prev]')?.addEventListener('click', () => { go(cur - 1); start(); });
+        show.querySelector('[data-next]')?.addEventListener('click', () => { go(cur + 1); start(); });
+        dots.forEach((d) => d.addEventListener('click', () => { go(Number(d.dataset.dot)); start(); }));
+        show.addEventListener('mouseenter', stop); show.addEventListener('mouseleave', start);
+        show.addEventListener('focusin', stop); show.addEventListener('focusout', start);
+        let x0 = null;
+        show.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        show.addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0; x0 = null;
+            if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); start(); }
+        });
+        start();
+    });
+});
+
+// Banner editor: drag inside the frame to choose the visible area, slider to zoom.
+// Uses the same CSS as the public banner: object-fit cover + object-position + scale around that point.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-banner-editor]').forEach((ed) => {
+        const frame = ed.querySelector('[data-frame]'), img = ed.querySelector('[data-img]');
+        const ix = ed.querySelector('[data-x]'), iy = ed.querySelector('[data-y]'), iz = ed.querySelector('[data-zoom]');
+        let x = Number(ix.value), y = Number(iy.value);
+        const apply = () => {
+            const z = Number(iz.value);
+            img.style.objectPosition = `${x}% ${y}%`;
+            img.style.transformOrigin = `${x}% ${y}%`;
+            img.style.transform = `scale(${z})`;
+            ix.value = x.toFixed(2); iy.value = y.toFixed(2);
+        };
+        // How far (px) the image can move in each direction inside the frame.
+        const slack = () => {
+            const fw = frame.clientWidth, fh = frame.clientHeight, z = Number(iz.value);
+            const nw = img.naturalWidth || fw, nh = img.naturalHeight || fh;
+            const cover = Math.max(fw / nw, fh / nh);
+            return [nw * cover * z - fw, nh * cover * z - fh];
+        };
+        let drag = null;
+        frame.addEventListener('pointerdown', (e) => {
+            drag = { px: e.clientX, py: e.clientY, x, y, s: slack() };
+            frame.setPointerCapture(e.pointerId); frame.classList.add('dragging');
+        });
+        frame.addEventListener('pointermove', (e) => {
+            if (!drag) return;
+            // Only move along an axis where the image is bigger than the frame.
+            if (drag.s[0] > 0.5) x = Math.min(100, Math.max(0, drag.x - (e.clientX - drag.px) / drag.s[0] * 100));
+            if (drag.s[1] > 0.5) y = Math.min(100, Math.max(0, drag.y - (e.clientY - drag.py) / drag.s[1] * 100));
+            apply();
+        });
+        const end = () => { drag = null; frame.classList.remove('dragging'); };
+        frame.addEventListener('pointerup', end); frame.addEventListener('pointercancel', end);
+        iz.addEventListener('input', apply);
+        ed.querySelector('[data-reset]')?.addEventListener('click', () => { x = 50; y = 50; iz.value = 1; apply(); });
+        apply();
+    });
+});
+
+// "Open to non-members" switch shows/hides the non-member fee.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-toggle-target]').forEach((cb) => {
+        const target = document.querySelector(cb.dataset.toggleTarget);
+        const sync = () => { if (target) target.style.opacity = cb.checked ? '1' : '.45'; };
+        cb.addEventListener('change', sync); sync();
+    });
+});
+
+// Markdown editor: toolbar, Write/Preview tabs, load a .md file.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-md-editor]').forEach((ed) => {
+        const ta = ed.querySelector('[data-md-input]'), pv = ed.querySelector('[data-md-preview]');
+        const tabs = ed.querySelectorAll('[data-md-tab]'), toolbar = ed.querySelector('[data-md-toolbar]');
+        const token = ed.closest('form')?.querySelector('input[name=_token]')?.value || '';
+
+        const wrap = (before, after, placeholder) => {
+            const s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e) || placeholder;
+            ta.setRangeText(before + sel + after, s, e, 'select');
+            ta.selectionStart = s + before.length; ta.selectionEnd = s + before.length + sel.length; ta.focus();
+        };
+        const prefixLines = (fn) => {
+            const s = ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1, e = ta.selectionEnd;
+            const lines = (ta.value.slice(s, e) || 'Item').split('\n').map(fn);
+            ta.setRangeText(lines.join('\n'), s, e, 'end'); ta.focus();
+        };
+        const insertBlock = (text) => {
+            const s = ta.selectionStart, pre = s > 0 && ta.value[s - 1] !== '\n' ? '\n\n' : '';
+            ta.setRangeText(pre + text + '\n', s, ta.selectionEnd, 'end'); ta.focus();
+        };
+        const actions = {
+            bold: () => wrap('**', '**', 'bold text'),
+            italic: () => wrap('*', '*', 'italic text'),
+            h2: () => prefixLines((l) => '## ' + l.replace(/^#+\s*/, '')),
+            ul: () => prefixLines((l) => '- ' + l),
+            ol: () => prefixLines((l, i) => (i + 1) + '. ' + l),
+            link: () => wrap('[', '](https://)', 'link text'),
+            table: () => insertBlock('| Column 1 | Column 2 | Column 3 |\n|----------|:--------:|---------:|\n| Text     | Centered | 100      |\n| Text     | Centered | 200      |'),
+        };
+        toolbar.querySelectorAll('[data-md]').forEach((b) => b.addEventListener('click', () => actions[b.dataset.md]()));
+
+        const show = async (which) => {
+            tabs.forEach((t) => t.classList.toggle('active', t.dataset.mdTab === which));
+            const preview = which === 'preview';
+            ta.hidden = preview; pv.hidden = !preview; toolbar.classList.toggle('disabled', preview);
+            if (!preview) return;
+            pv.innerHTML = '<p class="muted">Loading preview…</p>';
+            try {
+                const body = new URLSearchParams({ text: ta.value, _token: token });
+                const res = await fetch(ed.dataset.previewUrl, { method: 'POST', body, headers: { 'X-CSRF-TOKEN': token }, credentials: 'same-origin' });
+                pv.innerHTML = res.ok ? (await res.text()) || '<p class="muted">Nothing to preview.</p>' : '<p class="field-error">Preview failed. Your text is not lost.</p>';
+            } catch (e) { pv.innerHTML = '<p class="field-error">Preview failed. Your text is not lost.</p>'; }
+        };
+        tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.mdTab)));
+
+        ed.querySelector('[data-md-file]')?.addEventListener('change', (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            if (f.size > 200 * 1024) { alert('That file is larger than 200 KB.'); e.target.value = ''; return; }
+            if (ta.value.trim() && !confirm('Replace the current text with "' + f.name + '"?')) { e.target.value = ''; return; }
+            const r = new FileReader();
+            r.onload = () => { ta.value = String(r.result).replace(/^﻿/, ''); show('write'); };
+            r.readAsText(f, 'UTF-8');
+            e.target.value = '';
         });
     });
 });

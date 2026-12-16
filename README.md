@@ -9,6 +9,7 @@ Plain PHP 8 + MySQL, no framework and no Composer dependencies, built to run on 
 | 1 | Foundation: routing, database, registration, email verification, login, password reset, admin approval of accounts, layout, home/about/contact | Done |
 | 1b | Membership rework: Guest / General / Life / Expired / EC / Admin, subscription-based access | Done |
 | 2 | Alumni directory, events + RSVPs, news, job board, executive committee page, admin screens for each, settings | Done |
+| 2b | Events: banner slideshow, Markdown descriptions (events + news), member / non-member / adult / child fees | Done |
 | 3 | Bank-transfer payments with admin verification (annual fee, life membership, events, donations) | Next |
 | 4 | Final review on the test subdomain, then go live | Planned |
 
@@ -46,6 +47,7 @@ storage/logs/   Error and mail logs
 Run the files in `database/migrations/` you haven't run yet, in order, in phpMyAdmin (select the database → SQL tab → paste the file → Go), then upload the new code. Don't upload over your `app/config.php` or `public/uploads/`.
 
 - `002_membership.sql`: membership subscriptions (needed when moving from step 1 to step 2).
+- `003_event_banners_fees.sql`: event banner slideshow and member / non-member / guest fees.
 
 ## Accounts and membership
 
@@ -59,10 +61,10 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 
 | Type | Who | Access |
 |------|-----|--------|
-| Guest | Approved, never subscribed | Home, about, news, donate, event list (no RSVP) |
+| Non-member | Approved, never subscribed | Home, about, news, donate; events that are open to non-members, at the non-member fee |
 | General | Paid 1,000 BDT for the current calendar year | Directory, job board, event registration |
 | Life | Paid 10,000 BDT once | Same as General, forever |
-| Expired | General whose paid year and grace period have passed | Same as Guest, with a "Renew" prompt |
+| Expired | General whose paid year and grace period have passed | Same as Non-member, with a "Renew" prompt |
 | EC | General/Life member linked to the **current** committee (Admin → Committee) | Member access + post news and events, review job posts |
 | Admin | `role = admin` (can be outside the EC) | Everything: members, committee, settings, payments |
 
@@ -70,11 +72,15 @@ Rules: the General year runs January to December. Members keep access until **31
 
 Until online payment submission arrives in step 3, admins can set a member's subscription by hand on the member's page.
 
-**Directory**: lists every approved alumnus who hasn't opted out (Guests and Expired included), but only General/Life members, EC and admins can open it. Email and phone show only if the member allows it in their profile.
+**Directory**: lists every approved alumnus who hasn't opted out (non-members and expired included), but only General/Life members, EC and admins can open it. Email and phone show only if the member allows it in their profile.
 
 **Job board**: members' posts wait for EC/admin review; EC and admin posts go live directly. Posts disappear after their deadline.
 
-**Events**: everyone sees the list. Subscribed members register, with optional guests. Free events confirm immediately; paid events hold the seat as "awaiting payment" until the payment is verified (step 3). EC/admins see attendees and can download a CSV.
+**Events**: everyone sees the list. Each event sets its own fees: member, non-member, adult guest and child guest (0 = free), how many guests (spouse, children…) one registration may bring, the capacity in people, and whether non-members may register at all. Members (General/Life) register at the member fee; non-members and expired members at the non-member fee, only if the event is open to them. "Guest" always means someone accompanying an attendee. Free registrations confirm immediately; paid ones hold the place as "awaiting payment" until the payment is verified (step 3). EC/admins see attendees (member/non-member, adults, children) and can download a CSV.
+
+Each event can have up to 8 banner images, shown as a rotating slideshow. In the event editor, drag inside each image's frame to choose the visible part and use the slider to zoom; uploads are resized to 2000 px wide.
+
+**Markdown**: event and news descriptions use Markdown (headings, **bold**, *italic*, lists, links, tables, quotes), with a toolbar, a Preview tab and an "Upload .md file" button. The renderer (`app/Core/Markdown.php`) escapes everything and never passes raw HTML through. Paragraphs are justified; tables and lists are not.
 
 ## Running locally
 

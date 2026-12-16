@@ -201,3 +201,9 @@ function query_url(array $replace): string
     $q = array_filter($q, fn ($v) => $v !== null && $v !== '');
     return url(current_path()) . ($q ? '?' . http_build_query($q) : '');
 }
+
+/** Safe Markdown to HTML (events, news). */
+function markdown(?string $text): string
+{
+    return App\Core\Markdown::toHtml($text);
+}

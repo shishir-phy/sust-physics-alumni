@@ -2,26 +2,32 @@
 $labels = ['confirmed' => ['badge-success', 'Confirmed'], 'awaiting_payment' => ['badge-warning', 'Awaiting payment'],
            'payment_submitted' => ['badge-warning', 'Payment submitted'], 'cancelled' => ['badge-rejected', 'Cancelled']];
 $seats = 0; $confirmed = 0;
-foreach ($rows as $r) { if ($r['status'] !== 'cancelled') { $seats += 1 + (int) $r['guests']; } if ($r['status'] === 'confirmed') { $confirmed += 1 + (int) $r['guests']; } }
+$adults = 0; $children = 0;
+foreach ($rows as $r) {
+    $people = 1 + (int) $r['adult_guests'] + (int) $r['child_guests'];
+    if ($r['status'] !== 'cancelled') { $seats += $people; $adults += 1 + (int) $r['adult_guests']; $children += (int) $r['child_guests']; }
+    if ($r['status'] === 'confirmed') { $confirmed += $people; }
+}
 ?>
 <p><a href="<?= url('/admin/events') ?>">&larr; Events</a></p>
 <div class="admin-head">
     <div>
         <h1><?= e($event['title']) ?></h1>
-        <p class="muted"><?= e(format_date($event['starts_at'], 'j M Y, g:i a')) ?> · <?= $seats ?> seats taken, <?= $confirmed ?> confirmed<?= $event['capacity'] ? ' · capacity ' . (int) $event['capacity'] : '' ?></p>
+        <p class="muted"><?= e(format_date($event['starts_at'], 'j M Y, g:i a')) ?> · <?= $seats ?> people (<?= $adults ?> adults, <?= $children ?> children), <?= $confirmed ?> confirmed<?= $event['capacity'] ? ' · capacity ' . (int) $event['capacity'] : '' ?></p>
     </div>
     <a class="btn" href="<?= url('/admin/events/' . $event['id'] . '/attendees?format=csv') ?>">Download CSV</a>
 </div>
 <?php if ($rows): ?>
 <div class="table-wrap">
 <table class="table">
-    <thead><tr><th>Name</th><th>Session</th><th>Guests</th><th>Due</th><th>Status</th><th>Note</th><th></th></tr></thead>
+    <thead><tr><th>Name</th><th>Session</th><th>Type</th><th>Guests</th><th>Due</th><th>Status</th><th>Note</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): [$cls, $txt] = $labels[$r['status']]; ?>
         <tr>
             <td><strong><?= e($r['full_name']) ?></strong><br><span class="muted small"><?= e($r['email']) ?><?= $r['phone'] ? ' · ' . e($r['phone']) : '' ?></span></td>
             <td><?= e($r['session']) ?></td>
-            <td><?= (int) $r['guests'] ?></td>
+            <td class="small"><?= $r['attendee_type'] === 'member' ? 'Member' : 'Non-member' ?></td>
+            <td class="small"><?= (int) $r['adult_guests'] ?> adult<?= (int) $r['adult_guests'] === 1 ? '' : 's' ?>, <?= (int) $r['child_guests'] ?> child<?= (int) $r['child_guests'] === 1 ? '' : 'ren' ?></td>
             <td class="small"><?= (float) $r['amount_due'] > 0 ? e(money($r['amount_due'])) : 'Free' ?></td>
             <td><span class="badge <?= $cls ?>"><?= $txt ?></span></td>
             <td class="small"><?= e($r['note']) ?></td>

@@ -16,11 +16,8 @@ $action = $item['id'] ? url('/admin/news/' . $item['id']) : url('/admin/news');
         <input type="text" name="summary" value="<?= $v('summary') ?>" maxlength="400">
         <?= field_error('summary') ?>
     </label>
-    <label>Text *
-        <textarea name="body" rows="14" required><?= $v('body') ?></textarea>
-        <small class="muted">Leave a blank line between paragraphs. Links are made clickable. Wrap text in **double stars** for bold.</small>
-        <?= field_error('body') ?>
-    </label>
+    <?php App\Core\View::partial('markdown-editor', ['name' => 'body', 'value' => $v('body'), 'label' => 'Text *', 'rows' => 16]); ?>
+    <?= field_error('body') ?>
     <div class="grid-2">
         <label>Cover image <small class="muted">(optional)</small>
             <input type="file" name="cover_image" accept="image/jpeg,image/png,image/webp">

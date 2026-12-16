@@ -5,17 +5,18 @@ namespace App\Core;
 
 /**
  * Membership rules (agreed with the association, Dec 2026):
- *  - Guest:   approved account, never subscribed. Home, about, news, donate, event list (no RSVP).
+ *  - Non-member: approved account, never subscribed. Home, about, news, donate, events (when the
+ *             event is open to non-members, at the non-member fee).
  *  - General: Life, or General paid for the current calendar year (access continues until 31 Jan
  *             after the paid year ends: the grace period).
- *  - Expired: had General, now past the grace period. Same access as Guest, with a "Renew" prompt.
- *  - EC:      a General member linked to a current executive committee entry. Can post news and
+ *  - Expired: had General, now past the grace period. Treated as a non-member, with a "Renew" prompt.
+ *  - EC:      a General or Life member linked to a current executive committee entry. Can post news and
  *             events and approve job posts.
  *  - Admin:   separate role (may be outside the EC). Full access to everything.
  */
 final class Membership
 {
-    public const GUEST = 'guest';
+    public const NON_MEMBER = 'nonmember';
     public const ACTIVE = 'active';
     public const GRACE = 'grace';     // year ended, still inside the grace period
     public const EXPIRED = 'expired';
@@ -23,14 +24,14 @@ final class Membership
 
     private static array $ecCache = [];
 
-    /** guest | active | grace | expired | life */
+    /** nonmember | active | grace | expired | life */
     public static function state(array $u, ?\DateTimeImmutable $today = null): string
     {
         if ($u['membership_type'] === 'life') {
             return self::LIFE;
         }
         if ($u['membership_type'] !== 'general' || empty($u['membership_paid_until'])) {
-            return self::GUEST;
+            return self::NON_MEMBER;
         }
         $today ??= new \DateTimeImmutable('today');
         $paidUntil = new \DateTimeImmutable($u['membership_paid_until']);
@@ -91,7 +92,7 @@ final class Membership
             self::ACTIVE  => 'General member',
             self::GRACE   => 'General member (renewal due)',
             self::EXPIRED => 'Expired',
-            default       => 'Guest',
+            default       => 'Non-member',
         };
         return self::isEC($u) ? 'EC member · ' . $base : $base;
     }

@@ -128,13 +128,15 @@ CREATE TABLE IF NOT EXISTS events (
     venue          VARCHAR(255) NULL,
     starts_at      DATETIME NOT NULL,
     ends_at        DATETIME NULL,
-    cover_image    VARCHAR(255) NULL,
-    fee            DECIMAL(10,2) NOT NULL DEFAULT 0,   -- per member, BDT; 0 = free
-    guest_fee      DECIMAL(10,2) NOT NULL DEFAULT 0,   -- per guest, BDT
-    max_guests     TINYINT UNSIGNED NOT NULL DEFAULT 0,
-    capacity       INT UNSIGNED NULL,                  -- NULL = unlimited
-    rsvp_deadline  DATETIME NULL,
-    members_only   TINYINT(1) NOT NULL DEFAULT 1,
+    -- Fees in BDT; 0 = free. Members = General/Life; non-members = no subscription or expired.
+    member_fee         DECIMAL(10,2) NOT NULL DEFAULT 0,
+    nonmember_fee      DECIMAL(10,2) NOT NULL DEFAULT 0,
+    adult_guest_fee    DECIMAL(10,2) NOT NULL DEFAULT 0,   -- per accompanying adult (spouse, friend)
+    child_guest_fee    DECIMAL(10,2) NOT NULL DEFAULT 0,   -- per accompanying child
+    max_guests         TINYINT UNSIGNED NOT NULL DEFAULT 0, -- adults + children per registration
+    capacity           INT UNSIGNED NULL,                  -- people incl. guests; NULL = unlimited
+    rsvp_deadline      DATETIME NULL,
+    open_to_nonmembers TINYINT(1) NOT NULL DEFAULT 0,
     status         ENUM('draft','published','cancelled') NOT NULL DEFAULT 'draft',
     created_by     INT UNSIGNED NULL,
     created_at     DATETIME NOT NULL,
@@ -147,7 +149,9 @@ CREATE TABLE IF NOT EXISTS event_registrations (
     id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     event_id    INT UNSIGNED NOT NULL,
     user_id     INT UNSIGNED NOT NULL,
-    guests      TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    attendee_type ENUM('member','nonmember') NOT NULL DEFAULT 'member',
+    adult_guests  TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    child_guests  TINYINT UNSIGNED NOT NULL DEFAULT 0,
     -- free events go straight to confirmed; paid ones wait for an approved payment
     status      ENUM('awaiting_payment','payment_submitted','confirmed','cancelled') NOT NULL,
     amount_due  DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -157,6 +161,19 @@ CREATE TABLE IF NOT EXISTS event_registrations (
     UNIQUE KEY uq_event_user (event_id, user_id),
     CONSTRAINT fk_reg_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
     CONSTRAINT fk_reg_user  FOREIGN KEY (user_id)  REFERENCES users(id)  ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS event_images (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    event_id    INT UNSIGNED NOT NULL,
+    path        VARCHAR(255) NOT NULL,
+    focus_x     DECIMAL(5,2) NOT NULL DEFAULT 50,     -- visible area: horizontal position, 0-100 %
+    focus_y     DECIMAL(5,2) NOT NULL DEFAULT 50,     -- vertical position, 0-100 %
+    zoom        DECIMAL(4,2) NOT NULL DEFAULT 1,      -- 1 = fill the banner, up to 3
+    sort_order  INT NOT NULL DEFAULT 0,
+    created_at  DATETIME NOT NULL,
+    KEY idx_event_images (event_id, sort_order),
+    CONSTRAINT fk_event_images_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------

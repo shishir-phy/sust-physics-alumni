@@ -10,7 +10,7 @@
     <section class="section">
         <div class="container narrow">
             <?php if ($item['cover_image']): ?><img class="article-cover" src="<?= e(url('uploads/' . $item['cover_image'])) ?>" alt=""><?php endif; ?>
-            <div class="prose"><?= format_text($item['body']) ?></div>
+            <div class="prose prose-justify"><?= markdown($item['body']) ?></div>
             <?php if ($more): ?>
                 <hr>
                 <h3>More news</h3>

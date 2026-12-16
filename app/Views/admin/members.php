@@ -1,6 +1,6 @@
 <?php
 use App\Core\Membership;
-$plans = ['' => 'Any membership', 'subscribed' => 'Subscribed (General + Life)', 'life' => 'Life', 'expired' => 'Expired', 'guest' => 'Guest'];
+$plans = ['' => 'Any membership', 'subscribed' => 'Subscribed (General + Life)', 'life' => 'Life', 'expired' => 'Expired', 'nonmember' => 'Non-member (never subscribed)'];
 $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirmed', 'active' => 'Active', 'suspended' => 'Suspended', 'rejected' => 'Rejected', 'all' => 'All'];
 ?>
 <div class="admin-head">

@@ -77,7 +77,7 @@ $mstate = Membership::state($m);
                 <div class="grid-2">
                     <label>Type
                         <select name="membership_type">
-                            <option value="none"<?= $m['membership_type'] === 'none' ? ' selected' : '' ?>>Guest (no subscription)</option>
+                            <option value="none"<?= $m['membership_type'] === 'none' ? ' selected' : '' ?>>Non-member (no subscription)</option>
                             <option value="general"<?= $m['membership_type'] === 'general' ? ' selected' : '' ?>>General</option>
                             <option value="life"<?= $m['membership_type'] === 'life' ? ' selected' : '' ?>>Life</option>
                         </select>

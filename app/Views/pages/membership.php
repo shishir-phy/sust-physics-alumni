@@ -10,7 +10,7 @@ $startYear = Membership::coverageStartYear();
 <section class="page-head">
     <div class="container">
         <h1>Membership</h1>
-        <p class="lead">Joining is free. Every approved graduate gets a Guest account; a subscription opens the alumni directory, the job board and event registration.</p>
+        <p class="lead">Joining is free. Every approved graduate gets a free account. A General or Life membership opens the alumni directory and the job board, and gives member prices for events.</p>
     </div>
 </section>
 <section class="section">
@@ -65,11 +65,11 @@ $startYear = Membership::coverageStartYear();
             <h2>Who can see what</h2>
             <div class="table-wrap">
             <table class="table">
-                <thead><tr><th></th><th>Guest / Expired</th><th>General / Life</th></tr></thead>
+                <thead><tr><th></th><th>Non-member / Expired</th><th>General / Life</th></tr></thead>
                 <tbody>
                     <tr><td>Home, about, news, donate</td><td>✓</td><td>✓</td></tr>
                     <tr><td>Event list</td><td>✓</td><td>✓</td></tr>
-                    <tr><td>Register for events</td><td>✗</td><td>✓</td></tr>
+                    <tr><td>Register for events</td><td>When the event is open to non-members, at the non-member fee</td><td>✓ at the member fee</td></tr>
                     <tr><td>Alumni directory</td><td>✗</td><td>✓</td></tr>
                     <tr><td>Job board</td><td>✗</td><td>✓</td></tr>
                 </tbody>

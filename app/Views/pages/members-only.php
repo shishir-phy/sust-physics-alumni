@@ -8,9 +8,9 @@ $renew = in_array($state, [Membership::EXPIRED, Membership::GRACE], true);
     <h1><?= $renew ? 'Renew your membership to continue' : 'This area is for subscribed members' ?></h1>
     <p class="muted">
         <?php if ($renew): ?>
-            Your General membership has expired. Renew it to use the alumni directory, the job board and event registration again.
+            Your General membership has expired. Renew it to use the alumni directory and the job board again.
         <?php else: ?>
-            The alumni directory, job board and event registration are open to General and Life members.
+            The alumni directory and the job board are open to General and Life members.
         <?php endif; ?>
     </p>
     <div class="btn-row" style="justify-content:center">
