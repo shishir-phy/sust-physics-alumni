@@ -12,6 +12,7 @@ Plain PHP 8 + MySQL, no framework and no Composer dependencies, built to run on 
 | 2b | Events: banner slideshow, Markdown descriptions (events + news), member / non-member / adult / child fees | Done |
 | 3 | Bank-transfer payments with admin verification (annual fee, life membership, events, donations) | Done |
 | 3b | Member IDs, logo + SUST emblem, community feed | Done |
+| 3c | Colour themes, dark mode, design refresh, homepage photo slideshow, new About/home text | Done |
 | 4 | Final review on the test subdomain, then go live | Next |
 
 ## Folder layout
@@ -49,6 +50,7 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 - `003_event_banners_fees.sql`: event banner slideshow and member / non-member / guest fees.
 - `004_payments.sql`: donor email and submitter IP on payments (step 3).
 - `005_member_ids_feed.sql`: member IDs and the community feed. Afterwards, open Admin → Dashboard and click **Give them the next IDs** so existing members get an ID.
+- `006_theme_home.sql`: colour theme setting and homepage photos.
 
 After step 3, also make `storage/receipts/` writable (permissions 755, owned by your cPanel user).
 
@@ -94,6 +96,10 @@ Admins review under **Admin → Payments** (filters, totals, CSV export) and see
 **Member IDs**: only members with a subscription get one: `LM-YYYY-NNNN` for Life, `GM-YYYY-NNNN` for General. YYYY is the year the membership started (the first covered year for General) and NNNN restarts at 0001 each year for each type. When an admin approves a member's first membership payment, the approval form suggests the next ID; the admin can change it there, or later on the member's page (e.g. to give someone the number they had before this site, like LM-2024-0001). IDs are unique. Expired members keep their ID. A General member who upgrades to Life gets a new LM ID, and the old GM ID stays in their history.
 
 **Community feed** (`/feed`): only subscribed members, EC and admins can see or use it. Posts can have text (links become a preview card), up to 4 photos and a poll (single or multiple choice, optional closing time; results show after you vote or once it closes). Members can like and comment; the post's author gets an alert (bell in the header) when someone comments. Posts go live immediately. Members can report a post; EC/admins see reports under **Admin → Community**, where they can hide (reversible), delete or dismiss. Authors can delete their own posts and comments. Link previews are fetched by the server with strict limits: http/https on ports 80/443 only, private and internal addresses refused, 5-second timeout, size caps, at most 3 redirects; preview pictures are re-encoded and stored locally.
+
+**Colour themes and dark mode**: six themes are built in (SUST Green & Gold is the default; also Navy & Gold, Navy & Logo Orange, Graphite & Orange, Plum & Rose, Ocean Teal & Green). An admin picks one under **Admin → Settings → Colour theme**; clicking a theme previews it before saving. Every theme has a dark version. Visitors get dark mode automatically when their device uses it, and can switch with the moon/sun button in the header or the Appearance buttons in the footer (remembered in their browser). Colours live as CSS variables at the top of `public/assets/css/app.css`; `app/Core/Theme.php` lists the themes for the picker. Bengali text uses the Hind Siliguri font.
+
+**Homepage photos**: the big slideshow at the top of the homepage. Built-in photos are in `public/assets/img/home/`. Under **Admin → Homepage photos** an admin can add (up to 8), remove, reorder and caption photos, and drag each one to choose the visible part.
 
 **Logo**: the association logo (`public/assets/img/logo-white.svg`) and the SUST emblem (`sust-emblem.svg`, plus `sust-emblem.png` for emails) appear in the header, footer and emails; favicons come from the same logo kit. To change the emblem, replace those two files; delete them to show the association logo alone.
 

@@ -1,3 +1,23 @@
+// Light / dark mode. No saved choice = follow the device. The head script sets it before paint.
+(function () {
+    const root = document.documentElement;
+    const KEY = 'spaa-mode';
+    const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const saved = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+    const apply = () => {
+        const m = saved();
+        root.setAttribute('data-mode', (m === 'dark' || m === 'light') ? m : (mq && mq.matches ? 'dark' : 'light'));
+        document.querySelectorAll('[data-mode-set]').forEach((b) => b.setAttribute('aria-pressed', String((m || 'auto') === b.dataset.modeSet)));
+    };
+    const save = (m) => { try { if (m === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, m); } catch (e) { /* private mode */ } apply(); };
+    if (mq && mq.addEventListener) mq.addEventListener('change', apply);
+    document.addEventListener('DOMContentLoaded', () => {
+        apply();
+        document.querySelectorAll('[data-mode-toggle]').forEach((b) => b.addEventListener('click', () => save(root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark')));
+        document.querySelectorAll('[data-mode-set]').forEach((b) => b.addEventListener('click', () => save(b.dataset.modeSet)));
+    });
+})();
+
 // Mobile menu, dismissible alerts and confirm-before-submit buttons.
 document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.querySelector('[data-nav-toggle]');
@@ -312,5 +332,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.addEventListener('keydown', (ev) => {
         if (ev.key === 'Escape') document.querySelectorAll('[data-tt-emoji-panel]:not([hidden])').forEach((p) => { p.hidden = true; });
+    });
+    // Theme picker (admin settings): preview a theme on this page before saving.
+    document.querySelectorAll('[data-theme-picker] input[name=theme]').forEach((r) => {
+        r.addEventListener('change', () => document.documentElement.setAttribute('data-theme', r.value));
     });
 });

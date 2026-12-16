@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Session;
 use App\Core\Settings;
+use App\Core\Theme;
 use App\Core\Validator;
 
 final class SettingsController
@@ -51,6 +52,18 @@ final class SettingsController
             Settings::set($k, trim((string) ($_POST[$k] ?? '')));
         }
         flash('success', 'Settings saved.');
+        redirect('/admin/settings');
+    }
+
+    public function updateTheme(): void
+    {
+        $theme = (string) input('theme');
+        if (!isset(Theme::THEMES[$theme])) {
+            flash('error', 'Please choose one of the themes.');
+            redirect('/admin/settings');
+        }
+        Settings::set('theme', $theme);
+        flash('success', 'Theme changed to ' . Theme::THEMES[$theme][0] . '.');
         redirect('/admin/settings');
     }
 }

@@ -3,14 +3,14 @@
 $user = auth();
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="<?= e(App\Core\Theme::current()) ?>" data-mode="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title><?= e(($title ?? 'Admin') . ' | Admin | ' . config('app.short')) ?></title>
+    <?php App\Core\View::partial('head-theme'); ?>
     <?php App\Core\View::partial('favicons'); ?>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
 </head>
 <body class="admin-body">
@@ -20,6 +20,7 @@ $user = auth();
             <img src="<?= asset('img/favicon.svg') ?>" alt="" width="36" height="36">
             <span><strong><?= $user['role'] === 'admin' ? 'Admin' : 'EC panel' ?></strong><small>SUST Physics Alumni</small></span>
         </a>
+        <div class="admin-tools"><?php App\Core\View::partial('mode-toggle'); ?></div>
         <nav>
             <a href="<?= url('/admin') ?>"<?= current_path() === '/admin' ? ' class="active"' : '' ?>>Dashboard</a>
             <a href="<?= url('/admin/news') ?>"<?= nav_active('/admin/news') ?>>News</a>
@@ -32,6 +33,7 @@ $user = auth();
                 <a href="<?= url('/admin/payments') ?>"<?= nav_active('/admin/payments') ?>>Payments</a>
                 <a href="<?= url('/admin/bank-accounts') ?>"<?= nav_active('/admin/bank-accounts') ?>>Bank accounts</a>
                 <a href="<?= url('/admin/committee') ?>"<?= nav_active('/admin/committee') ?>>Committee</a>
+                <a href="<?= url('/admin/homepage') ?>"<?= nav_active('/admin/homepage') ?>>Homepage photos</a>
                 <a href="<?= url('/admin/settings') ?>"<?= nav_active('/admin/settings') ?>>Settings</a>
             <?php endif; ?>
             <hr>

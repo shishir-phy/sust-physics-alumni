@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\DB;
+use App\Core\HomeSlides;
 
 final class PageController
 {
@@ -16,7 +17,14 @@ final class PageController
         ];
         $events = DB::all("SELECT * FROM events WHERE status = 'published' AND starts_at >= NOW() ORDER BY starts_at LIMIT 3");
         $news = DB::all("SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC LIMIT 3");
-        view('pages/home', ['title' => null, 'stats' => $stats, 'events' => $events, 'news' => $news]);
+        $committee = DB::all(
+            'SELECT c.*, COALESCE(c.photo, u.photo) AS photo FROM committee_members c LEFT JOIN users u ON u.id = c.user_id
+             WHERE c.is_current = 1 ORDER BY c.sort_order, c.id LIMIT 4'
+        );
+        view('pages/home', [
+            'title' => null, 'stats' => $stats, 'events' => $events, 'news' => $news,
+            'committee' => $committee, 'slides' => HomeSlides::forHome(),
+        ]);
     }
 
     public function about(): void

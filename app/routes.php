@@ -9,6 +9,7 @@ use App\Controllers\CommitteeController;
 use App\Controllers\DirectoryController;
 use App\Controllers\EventController;
 use App\Controllers\FeedController;
+use App\Controllers\HomeSlideController;
 use App\Controllers\JobController;
 use App\Controllers\NewsController;
 use App\Controllers\PageController;
@@ -131,6 +132,9 @@ $router->post('/admin/committee/{id}/delete', [CommitteeController::class, 'dele
 
 $router->get('/admin/settings', [SettingsController::class, 'edit'], ['admin']);
 $router->post('/admin/settings', [SettingsController::class, 'update'], ['admin']);
+$router->get('/admin/homepage', [HomeSlideController::class, 'index'], ['admin']);
+$router->post('/admin/homepage', [HomeSlideController::class, 'save'], ['admin']);
+$router->post('/admin/settings/theme', [SettingsController::class, 'updateTheme'], ['admin']);
 
 $router->get('/admin/payments', [AdminPaymentController::class, 'index'], ['admin']);
 $router->get('/admin/payments/{id}', [AdminPaymentController::class, 'show'], ['admin']);

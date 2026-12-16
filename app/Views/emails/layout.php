@@ -5,7 +5,7 @@
 <tr><td align="center">
 <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden;">
 <?php $emblemPng = brand_emblem(true); ?>
-<tr><td style="background:#0f2a4a;color:#ffffff;padding:16px 24px;font-size:18px;font-weight:bold;">
+<tr><td style="background:<?= e(App\Core\Theme::emailColors()[0]) ?>;color:#ffffff;padding:16px 24px;font-size:18px;font-weight:bold;">
 <?php if ($emblemPng): ?><img src="<?= e($emblemPng) ?>" alt="SUST" height="64" style="height:64px;vertical-align:middle;margin-right:14px;border:0;"><?php endif; ?>
 <img src="<?= e(asset('img/logo-email.png')) ?>" alt="SUST Physics Alumni Association" width="85" height="64" style="width:85px;height:64px;vertical-align:middle;border:0;">
 </td></tr>

@@ -391,6 +391,20 @@ CREATE TABLE IF NOT EXISTS notifications (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------
+-- Homepage slideshow photos (empty = built-in photos in public/assets/img/home/)
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS home_slides (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    path        VARCHAR(255) NOT NULL COMMENT 'relative to public/uploads',
+    caption     VARCHAR(200) NULL,
+    focus_x     DECIMAL(5,2) NOT NULL DEFAULT 50.00,
+    focus_y     DECIMAL(5,2) NOT NULL DEFAULT 50.00,
+    sort_order  SMALLINT NOT NULL DEFAULT 0,
+    created_at  DATETIME NOT NULL,
+    KEY idx_home_slides_sort (sort_order, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------
 -- Site settings (fees, contact details, etc.)
 -- ---------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS settings (
@@ -403,6 +417,7 @@ INSERT IGNORE INTO settings (`key`, `value`) VALUES
     ('life_membership_fee',   '10000'),
     ('grace_until',           '01-31'),
     ('next_year_from',        '11-01'),
+    ('theme',                 'green'),
     ('contact_email',         'info@sustphysicsalumni.org'),
     ('contact_phone',         ''),
     ('contact_address',       'Department of Physics, Shahjalal University of Science and Technology, Sylhet 3114, Bangladesh'),
