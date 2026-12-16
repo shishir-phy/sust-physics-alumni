@@ -47,6 +47,7 @@ $back = '/feed' . ($mine ? '?mine=1' : '') . ($p['page'] > 1 ? ($mine ? '&' : '?
                 </div>
             </fieldset>
             <div class="composer-bar">
+                <?php View::partial('text-tools'); ?>
                 <label class="composer-tool">
                     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5Z"/></svg>
                     Photos

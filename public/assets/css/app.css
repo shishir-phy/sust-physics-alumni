@@ -473,3 +473,16 @@ tr.muted td { color: var(--muted); }
 .admin-feed-item { margin-bottom: 1.5rem; max-width: 720px; }
 .report-box { border-left: 4px solid #c0392b; margin-bottom: .5rem; }
 .composer .composer-tool { display: inline-flex; margin: 0; font-weight: 500; }
+
+/* Bold + emoji tools (feed) */
+.text-tools { display: inline-flex; align-items: center; gap: .15rem; }
+.tt-btn { border: 0; background: none; border-radius: 6px; padding: .3rem .5rem; font: inherit; font-size: 1rem; line-height: 1; cursor: pointer; color: var(--navy); }
+.tt-btn:hover, .tt-btn[aria-expanded=true] { background: var(--bg-alt); }
+.text-tools-compact .tt-btn { padding: .25rem .35rem; font-size: .95rem; }
+.tt-emoji { position: relative; }
+.tt-emoji-panel { position: absolute; z-index: 20; bottom: calc(100% + 6px); left: 0; width: 17.5rem; max-width: 80vw; display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; padding: .4rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(15,42,74,.18); }
+.tt-emoji-panel[hidden] { display: none; }
+.tt-emoji-panel button { border: 0; background: none; font-size: 1.25rem; line-height: 1; padding: .3rem 0; border-radius: 6px; cursor: pointer; }
+.tt-emoji-panel button:hover, .tt-emoji-panel button:focus { background: var(--bg-alt); }
+.text-tools-compact .tt-emoji-panel { left: auto; right: 0; }
+.comment-form { align-items: center; }

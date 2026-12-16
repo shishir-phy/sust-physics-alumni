@@ -137,6 +137,7 @@ $full = $full ?? false;
         <form method="post" action="<?= url('/feed/' . $post['id'] . '/comments') ?>" class="comment-form" id="comment-box-<?= (int) $post['id'] ?>">
             <?= csrf_field() ?><input type="hidden" name="back" value="<?= e($back) ?>">
             <textarea name="body" rows="1" maxlength="2000" placeholder="Write a comment…" required data-autogrow></textarea>
+            <?php View::partial('text-tools', ['compact' => true]); ?>
             <button class="btn btn-sm" type="submit">Send</button>
         </form>
     </div>

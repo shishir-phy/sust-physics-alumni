@@ -262,4 +262,55 @@ document.addEventListener('DOMContentLoaded', () => {
         composer.prepend(div);
         setTimeout(() => div.remove(), 5000);
     }
+    // ---- Bold + emoji tools for feed posts and comments ----
+    const EMOJI = '😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😎 🤩 🥳 🤗 🤔 😐 😮 😢 😭 😡 🙏 👍 👎 👏 🙌 💪 👋 🤝 ✌️ 👌 ❤️ 🧡 💛 💚 💙 💜 🔥 ✨ 🎉 🎊 🎂 🎓 📚 🔬 ⚛️ 🧲 💡 📷 🌿 🍵 ☕ 🏏 ⚽ 🇧🇩 ✅ ❗'.split(' ');
+    const textareaFor = (tools) => tools.closest('form').querySelector('textarea');
+    const insertAt = (ta, before, after = '') => {
+        const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? s;
+        const sel = ta.value.slice(s, e);
+        ta.value = ta.value.slice(0, s) + before + sel + after + ta.value.slice(e);
+        const pos = sel ? s + before.length + sel.length + after.length : s + before.length;
+        ta.focus();
+        ta.setSelectionRange(sel ? s + before.length : pos, sel ? s + before.length + sel.length : pos);
+        ta.dispatchEvent(new Event('input'));
+    };
+    const toggleBold = (ta) => {
+        const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
+        if (v.slice(s - 2, s) === '**' && v.slice(e, e + 2) === '**') { // already bold: unwrap
+            ta.value = v.slice(0, s - 2) + v.slice(s, e) + v.slice(e + 2);
+            ta.focus(); ta.setSelectionRange(s - 2, e - 2); ta.dispatchEvent(new Event('input'));
+            return;
+        }
+        insertAt(ta, '**', '**');
+    };
+    document.querySelectorAll('[data-text-tools]').forEach((tools) => {
+        const ta = textareaFor(tools);
+        if (!ta) return;
+        tools.querySelector('[data-tt-bold]').addEventListener('click', () => toggleBold(ta));
+        ta.addEventListener('keydown', (ev) => {
+            if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'b') { ev.preventDefault(); toggleBold(ta); }
+        });
+        const toggle = tools.querySelector('[data-tt-emoji-toggle]');
+        const panel = tools.querySelector('[data-tt-emoji-panel]');
+        toggle.addEventListener('click', () => {
+            if (!panel.childElementCount) { // build on first open
+                EMOJI.forEach((em) => {
+                    const b = document.createElement('button');
+                    b.type = 'button'; b.textContent = em; b.setAttribute('role', 'option');
+                    b.addEventListener('click', () => { insertAt(ta, em); panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); });
+                    panel.appendChild(b);
+                });
+            }
+            panel.hidden = !panel.hidden;
+            toggle.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+        });
+    });
+    document.addEventListener('click', (ev) => {
+        document.querySelectorAll('[data-tt-emoji-panel]:not([hidden])').forEach((p) => {
+            if (!p.parentElement.contains(ev.target)) { p.hidden = true; p.previousElementSibling.setAttribute('aria-expanded', 'false'); }
+        });
+    });
+    document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') document.querySelectorAll('[data-tt-emoji-panel]:not([hidden])').forEach((p) => { p.hidden = true; });
+    });
 });
