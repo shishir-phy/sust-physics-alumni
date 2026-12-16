@@ -1029,3 +1029,20 @@ a:hover > .link-arrow { transform: translateX(3px); }
     .hero-panel .btn-lg { padding: .55rem 1.1rem; font-size: .95rem; border-radius: 10px; }
     .hero-panel .btn-lg .icon { width: 18px; height: 18px; }
 }
+
+/* Banner layout A (chosen 16 Dec 2026): text on a soft dark fade from the left, no panel */
+@media (min-width: 641px) {
+    .home-hero { align-items: center; }
+    .home-hero::before { background: linear-gradient(90deg, rgb(8 20 14 / .88) 0%, rgb(8 20 14 / .68) 35%, rgb(8 20 14 / 0) 62%); }
+    .home-hero .hero-content { width: min(1140px, 100% - 2.5rem); padding: 5rem 0; }
+    .hero-panel { max-width: 560px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .hero-panel .eyebrow { font-size: .72rem; padding: .3rem .7rem; margin-bottom: .9rem; }
+    .hero-panel h1 { font-size: clamp(2.2rem, 3.6vw, 3.1rem); line-height: 1.1; margin-bottom: .9rem; text-shadow: 0 2px 14px rgb(0 0 0 / .35); }
+    .hero-panel .lead { font-size: 1.08rem; line-height: 1.6; font-weight: 400; text-shadow: 0 1px 8px rgb(0 0 0 / .4); }
+    .hero-panel .hero-actions { margin-top: 1.3rem; gap: .7rem; }
+    .hero-panel .btn-lg { padding: .85rem 1.6rem; font-size: 1.02rem; border-radius: 12px; }
+    .hero-panel .btn-lg .icon { width: 20px; height: 20px; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+    .home-hero::before { background: linear-gradient(90deg, rgb(8 20 14 / .88) 0%, rgb(8 20 14 / .7) 55%, rgb(8 20 14 / .2) 85%); }
+}
