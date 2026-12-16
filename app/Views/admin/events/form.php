@@ -62,7 +62,7 @@ $action = $event['id'] ? url('/admin/events/' . $event['id']) : url('/admin/even
                 <input type="number" name="adult_guest_fee" min="0" step="1" value="<?= $num('adult_guest_fee') ?>">
                 <?= field_error('adult_guest_fee') ?>
             </label>
-            <label>Child guest fee
+            <label>Child guest fee <small class="muted">(child over 5 years old; 5 or under is free)</small>
                 <input type="number" name="child_guest_fee" min="0" step="1" value="<?= $num('child_guest_fee') ?>">
                 <?= field_error('child_guest_fee') ?>
             </label>

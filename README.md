@@ -53,6 +53,7 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 - `006_theme_home.sql`: colour theme setting and homepage photos.
 - `007_past_events_map.sql`: past-event write-ups and photo galleries, and the "show me on the member map" choice.
 - `008_security.sql`: remembers the network each account signed up from, to limit mass sign-ups.
+- `009_small_children.sql`: free "children 5 or under" count on event registrations (run after 008).
 
 After step 3, also make `storage/receipts/` writable (permissions 755, owned by your cPanel user).
 

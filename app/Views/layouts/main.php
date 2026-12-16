@@ -35,6 +35,11 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
         </nav>
         <div class="header-actions">
             <?php if ($user): ?>
+                <?php $unread = App\Core\Feed::unreadCount((int) $user['id']); ?>
+                <a href="<?= url('/notifications') ?>" class="header-bell<?= $unread ? ' has-unread' : '' ?><?= current_path() === '/notifications' ? ' active' : '' ?>" title="Notifications" aria-label="Notifications<?= $unread ? ' (' . $unread . ' new)' : '' ?>">
+                    <?= icon('bell', 19) ?>
+                    <?php if ($unread): ?><span class="header-bell-count" aria-hidden="true"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?>
+                </a>
                 <?php App\Core\View::partial('user-menu', ['user' => $user]); ?>
             <?php else: ?>
                 <?php App\Core\View::partial('mode-toggle'); ?>

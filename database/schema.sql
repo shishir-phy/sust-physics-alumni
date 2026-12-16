@@ -157,7 +157,8 @@ CREATE TABLE IF NOT EXISTS event_registrations (
     user_id     INT UNSIGNED NOT NULL,
     attendee_type ENUM('member','nonmember') NOT NULL DEFAULT 'member',
     adult_guests  TINYINT UNSIGNED NOT NULL DEFAULT 0,
-    child_guests  TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    child_guests  TINYINT UNSIGNED NOT NULL DEFAULT 0,  -- over 5 years old, paid
+    small_children TINYINT UNSIGNED NOT NULL DEFAULT 0,  -- 5 or under, free (headcount only)
     -- free events go straight to confirmed; paid ones wait for an approved payment
     status      ENUM('awaiting_payment','payment_submitted','confirmed','cancelled') NOT NULL,
     amount_due  DECIMAL(10,2) NOT NULL DEFAULT 0,
