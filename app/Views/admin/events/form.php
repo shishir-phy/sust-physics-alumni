@@ -77,6 +77,30 @@ $action = $event['id'] ? url('/admin/events/' . $event['id']) : url('/admin/even
         </div>
     </fieldset>
 
+    <fieldset id="after">
+        <legend>After the event</legend>
+        <p class="muted small">For past events: a short write-up and photos, shown on the event page under "How it went". You can also add an event that already happened, for the record: give it a past date and registration stays closed.</p>
+        <?php View::partial('markdown-editor', ['name' => 'recap', 'value' => $v('recap'), 'label' => 'Write-up', 'rows' => 8]); ?>
+        <?php if ($photos): ?>
+            <div class="photo-editor-grid">
+                <?php foreach ($photos as $ph): $id = (int) $ph['id']; ?>
+                    <div class="photo-editor">
+                        <img src="<?= e(url('uploads/' . $ph['path'])) ?>" alt="" loading="lazy">
+                        <input type="text" name="photo_caption[<?= $id ?>]" value="<?= e((string) $ph['caption']) ?>" maxlength="200" placeholder="Caption (optional)">
+                        <div class="photo-editor-row">
+                            <label class="inline-label">Order <input type="number" name="photo_sort[<?= $id ?>]" value="<?= (int) $ph['sort_order'] ?>" class="input-xs"></label>
+                            <label class="check"><input type="checkbox" name="delete_photo[]" value="<?= $id ?>"> Remove</label>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+        <label>Add photos <small class="muted">(JPG, PNG or WebP, up to 3 MB each; up to <?= EventController::MAX_PHOTOS ?> per event)</small>
+            <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple>
+            <?= field_error('photos') ?>
+        </label>
+    </fieldset>
+
     <fieldset id="banners">
         <legend>Banner slideshow</legend>
         <p class="muted small">Up to <?= EventController::MAX_IMAGES ?> images, shown as a rotating banner at the top of the event page. Wide landscape photos work best. For each image, drag inside the frame to choose the visible area and use the slider to zoom.</p>

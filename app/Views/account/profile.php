@@ -109,6 +109,7 @@ $checked = fn (string $k) => ($old ? !empty($old[$k]) : (bool) $user[$k]) ? ' ch
                 <label class="check"><input type="checkbox" name="show_in_directory" value="1"<?= $checked('show_in_directory') ?>> List me in the alumni directory</label>
                 <label class="check"><input type="checkbox" name="show_email" value="1"<?= $checked('show_email') ?>> Show my email to other members</label>
                 <label class="check"><input type="checkbox" name="show_phone" value="1"<?= $checked('show_phone') ?>> Show my phone number to other members</label>
+                <label class="check"><input type="checkbox" name="show_on_map" value="1"<?= $checked('show_on_map') ?>> Show me on the member map (city in Bangladesh, country elsewhere; never your address)</label>
             </fieldset>
 
             <div class="form-actions">

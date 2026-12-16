@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\DB;
+use App\Core\Places;
 
 /** Alumni directory: lists every approved alumnus who hasn't opted out. Only subscribed members can open it. */
 final class DirectoryController
@@ -42,7 +43,36 @@ final class DirectoryController
             'sessions'  => DB::all("SELECT session, COUNT(*) n FROM users WHERE status = 'active' AND show_in_directory = 1 GROUP BY session ORDER BY session DESC"),
             'countries' => DB::all("SELECT country, COUNT(*) n FROM users WHERE status = 'active' AND show_in_directory = 1 AND country IS NOT NULL GROUP BY country ORDER BY country"),
         ];
-        view('directory/index', ['title' => 'Alumni directory', 'people' => $people, 'f' => $f, 'p' => $p, 'options' => $options]);
+        view('directory/index', ['title' => 'Alumni directory', 'people' => $people, 'f' => $f, 'p' => $p, 'options' => $options, 'map' => self::mapPoints()]);
+    }
+
+    /**
+     * Members grouped by place for the map: city inside Bangladesh, country elsewhere.
+     * Only people listed in the directory who haven't turned the map off.
+     * @return array{points: list<array>, people: int, countries: int}
+     */
+    public static function mapPoints(): array
+    {
+        $rows = DB::all("SELECT id, full_name, session, country, city FROM users
+            WHERE status = 'active' AND show_in_directory = 1 AND show_on_map = 1 AND country IS NOT NULL ORDER BY full_name");
+        $points = [];
+        $countries = [];
+        $people = 0;
+        foreach ($rows as $r) {
+            $loc = Places::locate($r['country'], $r['city']);
+            if (!$loc) {
+                continue;
+            }
+            [$lat, $lng, $label] = $loc;
+            $countries[str_contains($label, 'Bangladesh') ? 'Bangladesh' : $label] = true;
+            $people++;
+            $points[$label] ??= ['lat' => $lat, 'lng' => $lng, 'label' => $label, 'count' => 0, 'people' => []];
+            $points[$label]['count']++;
+            if (count($points[$label]['people']) < 30) {
+                $points[$label]['people'][] = ['url' => url('/directory/' . $r['id']), 'name' => $r['full_name'], 'session' => $r['session']];
+            }
+        }
+        return ['points' => array_values($points), 'people' => $people, 'countries' => count($countries)];
     }
 
     public function show(string $id): void

@@ -10,6 +10,22 @@ use App\Core\View;
 </section>
 <section class="section">
     <div class="container">
+        <?php if ($map['points']): ?>
+        <div class="card member-map-card">
+            <div class="member-map-head">
+                <div>
+                    <h2><?= icon('globe', 22) ?>Where our alumni are</h2>
+                    <p class="muted small"><?= number_format($map['people']) ?> alumni in <?= $map['countries'] ?> countr<?= $map['countries'] === 1 ? 'y' : 'ies' ?>. Cities are shown inside Bangladesh, countries elsewhere. Click a circle to see who is there.</p>
+                </div>
+                <a class="small" href="<?= url('/account/profile') ?>">Hide me from the map</a>
+            </div>
+            <div id="member-map" class="member-map" role="region" aria-label="Map of where alumni live"></div>
+            <script type="application/json" id="member-map-data"><?= json_encode($map['points'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
+        </div>
+        <link rel="stylesheet" href="<?= asset('vendor/leaflet/leaflet.css') ?>">
+        <script src="<?= asset('vendor/leaflet/leaflet.js') ?>" defer></script>
+        <script src="<?= asset('js/member-map.js') ?>" defer></script>
+        <?php endif; ?>
         <form method="get" action="<?= url('/directory') ?>" class="card filter-bar form">
             <input type="search" name="q" value="<?= e($f['q']) ?>" placeholder="Name, organization, job title or city" aria-label="Search">
             <select name="session" aria-label="Session">

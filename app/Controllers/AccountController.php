@@ -79,6 +79,7 @@ final class AccountController
             'show_in_directory' => empty($data['show_in_directory']) ? 0 : 1,
             'show_email'        => empty($data['show_email']) ? 0 : 1,
             'show_phone'        => empty($data['show_phone']) ? 0 : 1,
+            'show_on_map'       => empty($data['show_on_map']) ? 0 : 1,
             'updated_at'        => now(),
         ];
         if ($photo !== null) {

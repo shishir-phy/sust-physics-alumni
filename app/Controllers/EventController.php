@@ -20,6 +20,7 @@ use App\Core\Validator;
 final class EventController
 {
     public const MAX_IMAGES = 8;
+    public const MAX_PHOTOS = 40;
 
     // ------------------------------------------------------------------ public
 
@@ -29,7 +30,9 @@ final class EventController
                 (SELECT COALESCE(SUM(1 + r.adult_guests + r.child_guests), 0) FROM event_registrations r WHERE r.event_id = e.id AND r.status <> 'cancelled') AS taken,
                 (SELECT path FROM event_images i WHERE i.event_id = e.id ORDER BY i.sort_order, i.id LIMIT 1) AS thumb
             FROM events e WHERE e.status IN ('published','cancelled') AND COALESCE(e.ends_at, e.starts_at) >= NOW() ORDER BY e.starts_at");
-        $past = DB::all("SELECT * FROM events WHERE status = 'published' AND COALESCE(ends_at, starts_at) < NOW() ORDER BY starts_at DESC LIMIT 12");
+        $past = DB::all("SELECT e.*, (SELECT path FROM event_images WHERE event_id = e.id ORDER BY sort_order, id LIMIT 1) AS cover,
+                (SELECT COUNT(*) FROM event_photos WHERE event_id = e.id) AS photo_count
+            FROM events e WHERE e.status = 'published' AND COALESCE(e.ends_at, e.starts_at) < NOW() ORDER BY e.starts_at DESC");
         view('events/index', ['title' => 'Events', 'upcoming' => $upcoming, 'past' => $past]);
     }
 
@@ -47,10 +50,17 @@ final class EventController
             'title'        => $event['title'],
             'event'        => $event,
             'images'       => self::images((int) $event['id']),
+            'photos'       => self::photos((int) $event['id']),
+            'isPast'       => strtotime((string) ($event['ends_at'] ?? $event['starts_at'])) < time(),
             'taken'        => $taken,
             'mine'         => $mine,
             'closedReason' => $this->closedReason($event, $taken, 1),
         ]);
+    }
+
+    public static function photos(int $eventId): array
+    {
+        return DB::all('SELECT * FROM event_photos WHERE event_id = ? ORDER BY sort_order, id', [$eventId]);
     }
 
     public static function images(int $eventId): array
@@ -158,6 +168,9 @@ final class EventController
         if ($event['status'] === 'cancelled') {
             return 'This event has been cancelled.';
         }
+        if (strtotime((string) ($event['ends_at'] ?? $event['starts_at'])) < time() && strtotime($event['starts_at']) < time() - 6 * 3600) {
+            return 'This event took place on ' . format_date($event['starts_at'], 'j F Y') . '. Registration is closed.';
+        }
         if (strtotime($event['starts_at']) < time()) {
             return 'This event has already started.';
         }
@@ -183,8 +196,8 @@ final class EventController
 
     public function create(): void
     {
-        view('admin/events/form', ['title' => 'New event', 'images' => [], 'event' => [
-            'id' => null, 'title' => '', 'summary' => '', 'description' => '', 'venue' => '', 'starts_at' => '', 'ends_at' => '',
+        view('admin/events/form', ['title' => 'New event', 'images' => [], 'photos' => [], 'event' => [
+            'id' => null, 'title' => '', 'summary' => '', 'description' => '', 'recap' => '', 'venue' => '', 'starts_at' => '', 'ends_at' => '',
             'member_fee' => 0, 'nonmember_fee' => 0, 'adult_guest_fee' => 0, 'child_guest_fee' => 0, 'max_guests' => 0,
             'capacity' => '', 'rsvp_deadline' => '', 'status' => 'published', 'open_to_nonmembers' => 0,
         ]], 'layouts/admin');
@@ -193,7 +206,7 @@ final class EventController
     public function edit(string $id): void
     {
         $event = DB::one('SELECT * FROM events WHERE id = ?', [(int) $id]) ?? abort(404);
-        view('admin/events/form', ['title' => 'Edit event', 'event' => $event, 'images' => self::images((int) $event['id'])], 'layouts/admin');
+        view('admin/events/form', ['title' => 'Edit event', 'event' => $event, 'images' => self::images((int) $event['id']), 'photos' => self::photos((int) $event['id'])], 'layouts/admin');
     }
 
     public function store(): void
@@ -213,7 +226,7 @@ final class EventController
             flash('error', 'This event has registrations. Set it to Cancelled instead of deleting it.');
             redirect('/admin/events');
         }
-        foreach (self::images((int) $event['id']) as $img) {
+        foreach (array_merge(self::images((int) $event['id']), self::photos((int) $event['id'])) as $img) {
             Upload::delete($img['path']);
         }
         DB::query('DELETE FROM events WHERE id = ?', [$event['id']]);
@@ -317,7 +330,28 @@ final class EventController
             }
         }
 
+        // Event photos (gallery), mostly added after the event.
+        $existingPhotos = $existing ? self::photos((int) $existing['id']) : [];
+        $keptPhotos = count($existingPhotos) - count(array_intersect(
+            array_column($existingPhotos, 'id'), array_map('intval', (array) ($data['delete_photo'] ?? []))
+        ));
+        $newPhotos = [];
+        foreach (self::uploadedFiles('photos') as $file) {
+            if ($keptPhotos + count($newPhotos) >= self::MAX_PHOTOS) {
+                $v->addError('photos', 'An event can have up to ' . self::MAX_PHOTOS . ' photos.');
+                break;
+            }
+            try {
+                $newPhotos[] = Upload::image($file, 'events', 1800);
+            } catch (\RuntimeException $ex) {
+                $v->addError('photos', $file['name'] . ': ' . $ex->getMessage());
+            }
+        }
+
         if ($v->fails()) {
+            foreach ($newPhotos as $p) {
+                Upload::delete($p);
+            }
             foreach ($newPaths as $p) {
                 Upload::delete($p);
             }
@@ -331,6 +365,7 @@ final class EventController
             'title'              => trim((string) $data['title']),
             'summary'            => trim((string) ($data['summary'] ?? '')) ?: null,
             'description'        => trim((string) $data['description']),
+            'recap'              => trim((string) ($data['recap'] ?? '')) ?: null,
             'venue'              => trim((string) ($data['venue'] ?? '')) ?: null,
             'starts_at'          => $starts,
             'ends_at'            => $ends,
@@ -353,6 +388,7 @@ final class EventController
         }
 
         $this->saveImages($eventId, $existingImages, $data, $newPaths);
+        $this->savePhotos($eventId, $existingPhotos, $data, $newPhotos);
         flash('success', 'Event saved.' . ($newPaths ? ' Adjust the visible area of the new banner' . (count($newPaths) > 1 ? 's' : '') . ' below if needed.' : ''));
         redirect($newPaths ? '/admin/events/' . $eventId . '/edit#banners' : '/admin/events');
     }
@@ -381,6 +417,30 @@ final class EventController
         }
         foreach ($newPaths as $path) {
             DB::insert('event_images', ['event_id' => $eventId, 'path' => $path, 'sort_order' => ++$maxSort, 'created_at' => now()]);
+        }
+    }
+
+    /** Captions / order of gallery photos, delete ticked ones, add new uploads at the end. */
+    private function savePhotos(int $eventId, array $existing, array $data, array $newPaths): void
+    {
+        $delete = array_map('intval', (array) ($data['delete_photo'] ?? []));
+        $maxSort = 0;
+        foreach ($existing as $ph) {
+            $id = (int) $ph['id'];
+            if (in_array($id, $delete, true)) {
+                Upload::delete($ph['path']);
+                DB::query('DELETE FROM event_photos WHERE id = ? AND event_id = ?', [$id, $eventId]);
+                continue;
+            }
+            $sort = (int) ($data['photo_sort'][$id] ?? $ph['sort_order']);
+            $maxSort = max($maxSort, $sort);
+            DB::update('event_photos', [
+                'caption'    => mb_substr(trim((string) ($data['photo_caption'][$id] ?? '')), 0, 200) ?: null,
+                'sort_order' => $sort,
+            ], 'id = :id AND event_id = :e', ['id' => $id, 'e' => $eventId]);
+        }
+        foreach ($newPaths as $path) {
+            DB::insert('event_photos', ['event_id' => $eventId, 'path' => $path, 'sort_order' => ++$maxSort, 'created_at' => now()]);
         }
     }
 

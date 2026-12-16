@@ -72,16 +72,24 @@ $pos = fn (array $s) => sprintf('object-position:%s%% %s%%', $s['focus_x'], $s['
             <a href="<?= url('/events') ?>">All events <?= icon('arrow-right', 16, 'link-arrow') ?></a>
         </div>
         <?php if ($events): ?>
-            <div class="card-grid">
-                <?php foreach ($events as $ev): ?>
-                    <a class="card event-card" href="<?= url('/events/' . $ev['slug']) ?>">
-                        <div class="date-badge">
-                            <span><?= e(date('M', strtotime($ev['starts_at']))) ?></span>
-                            <strong><?= e(date('j', strtotime($ev['starts_at']))) ?></strong>
+            <div class="home-events count-<?= count($events) ?>">
+                <?php foreach ($events as $ev): $t = strtotime($ev['starts_at']); ?>
+                    <a class="card home-event" href="<?= url('/events/' . $ev['slug']) ?>">
+                        <div class="home-event-media">
+                            <?php if ($ev['cover']): ?><img src="<?= e(url('uploads/' . $ev['cover'])) ?>" alt="" loading="lazy"><?php else: ?><span class="home-event-placeholder"><?= icon('calendar', 40) ?></span><?php endif; ?>
+                            <span class="date-badge"><span><?= e(date('M', $t)) ?></span><strong><?= e(date('j', $t)) ?></strong></span>
                         </div>
-                        <div>
+                        <div class="home-event-body">
                             <h3><?= e($ev['title']) ?></h3>
-                            <p class="muted small meta-line"><span><?= icon('clock', 14) ?><?= e(date('l, j F Y', strtotime($ev['starts_at']))) ?></span><?php if ($ev['venue']): ?><span><?= icon('map-pin', 14) ?><?= e($ev['venue']) ?></span><?php endif; ?></p>
+                            <p class="muted small meta-line">
+                                <span><?= icon('clock', 15) ?><?= e(date('l, j F Y · g:i a', $t)) ?></span>
+                                <?php if ($ev['venue']): ?><span><?= icon('map-pin', 15) ?><?= e($ev['venue']) ?></span><?php endif; ?>
+                            </p>
+                            <?php if ($ev['summary']): ?><p class="home-event-summary"><?= e($ev['summary']) ?></p><?php endif; ?>
+                            <div class="home-event-foot">
+                                <span class="small"><strong><?= (float) $ev['member_fee'] > 0 ? e(money($ev['member_fee'])) : 'Free' ?></strong><?= (float) $ev['member_fee'] > 0 ? ' <span class="muted">for members</span>' : '' ?></span>
+                                <span class="home-event-cta">Details and registration <?= icon('arrow-right', 16, 'link-arrow') ?></span>
+                            </div>
                         </div>
                     </a>
                 <?php endforeach; ?>

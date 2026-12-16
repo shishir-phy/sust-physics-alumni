@@ -96,6 +96,21 @@ $mstate = Membership::state($m);
             </form>
         </div>
 
+        <div class="card">
+            <h3>Joining date</h3>
+            <p class="muted small">When this person became a member of the association. Change it to match the association's records, for example for people who joined before this website. Account created on <?= e(format_date($m['created_at'])) ?>.</p>
+            <form method="post" action="<?= url('/admin/members/' . $m['id'] . '/joined') ?>" class="form">
+                <?= csrf_field() ?>
+                <div class="inline-fields">
+                    <input type="date" name="membership_since" value="<?= e((string) ($m['membership_since'] ?? '')) ?>" min="1990-01-01" max="<?= date('Y-m-d') ?>" required style="max-width:12rem">
+                    <button class="btn btn-sm" type="submit">Save</button>
+                </div>
+                <?php if ($m['member_id']): ?>
+                    <label class="check small"><input type="checkbox" name="match_id" value="1"> Also change the member ID so its year matches (gives the next free number in that year and replaces the current ID)</label>
+                <?php endif; ?>
+            </form>
+        </div>
+
         <?php if ($m['member_id'] || $idHistory): ?>
         <div class="card">
             <h3>Member ID</h3>

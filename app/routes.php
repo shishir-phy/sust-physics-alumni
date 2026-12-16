@@ -121,6 +121,7 @@ $router->post('/admin/members/{id}/action', [AdminController::class, 'memberActi
 $router->post('/admin/members/{id}/role', [AdminController::class, 'memberRole'], ['admin']);
 $router->post('/admin/members/{id}/subscription', [AdminController::class, 'memberSubscription'], ['admin']);
 $router->post('/admin/members/{id}/member-id', [AdminController::class, 'memberIdUpdate'], ['admin']);
+$router->post('/admin/members/{id}/joined', [AdminController::class, 'joinedUpdate'], ['admin']);
 
 $router->get('/admin/committee', [CommitteeController::class, 'adminIndex'], ['admin']);
 $router->get('/admin/committee/new', [CommitteeController::class, 'create'], ['admin']);

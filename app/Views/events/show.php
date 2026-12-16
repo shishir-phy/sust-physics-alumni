@@ -124,3 +124,21 @@ $guestsText = function (int $a, int $c): string {
         </aside>
     </div>
 </section>
+<?php if (!empty($event['recap']) || $photos): ?>
+<section class="section section-alt" id="how-it-went">
+    <div class="container">
+        <div class="section-head"><div><p class="eyebrow"><?= $isPast ? 'After the event' : 'Photos' ?></p><h2><?= $isPast ? 'How it went' : 'Photos' ?></h2></div></div>
+        <?php if (!empty($event['recap'])): ?><div class="prose prose-justify recap"><?= markdown($event['recap']) ?></div><?php endif; ?>
+        <?php if ($photos): ?>
+            <div class="photo-gallery">
+                <?php foreach ($photos as $ph): ?>
+                    <figure>
+                        <a href="<?= e(url('uploads/' . $ph['path'])) ?>" target="_blank" rel="noopener"><img src="<?= e(url('uploads/' . $ph['path'])) ?>" alt="<?= e((string) ($ph['caption'] ?? '')) ?>" loading="lazy"></a>
+                        <?php if ($ph['caption']): ?><figcaption><?= e($ph['caption']) ?></figcaption><?php endif; ?>
+                    </figure>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>
+<?php endif; ?>

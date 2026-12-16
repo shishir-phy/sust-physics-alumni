@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS users (
     -- Privacy (directory is members-only; these control what other members see)
     show_in_directory  TINYINT(1) NOT NULL DEFAULT 1,
     show_email         TINYINT(1) NOT NULL DEFAULT 0,
+    show_on_map        TINYINT(1) NOT NULL DEFAULT 1,   -- city/country pin on the members-only map
     show_phone         TINYINT(1) NOT NULL DEFAULT 0,
 
     -- Subscription: none = guest; general = paid per calendar year; life = one-time
@@ -127,6 +128,7 @@ CREATE TABLE IF NOT EXISTS events (
     slug           VARCHAR(220) NOT NULL UNIQUE,
     summary        VARCHAR(400) NULL,
     description    MEDIUMTEXT NOT NULL,
+    recap          MEDIUMTEXT NULL,                    -- write-up after the event (Markdown)
     venue          VARCHAR(255) NULL,
     starts_at      DATETIME NOT NULL,
     ends_at        DATETIME NULL,
@@ -176,6 +178,18 @@ CREATE TABLE IF NOT EXISTS event_images (
     created_at  DATETIME NOT NULL,
     KEY idx_event_images (event_id, sort_order),
     CONSTRAINT fk_event_images_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Photos from an event, shown in a gallery on the event page (mostly for past events)
+CREATE TABLE IF NOT EXISTS event_photos (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    event_id    INT UNSIGNED NOT NULL,
+    path        VARCHAR(255) NOT NULL,
+    caption     VARCHAR(200) NULL,
+    sort_order  INT NOT NULL DEFAULT 0,
+    created_at  DATETIME NOT NULL,
+    KEY idx_event_photos (event_id, sort_order),
+    CONSTRAINT fk_event_photos_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------

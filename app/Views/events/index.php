@@ -37,11 +37,22 @@
 
         <?php if ($past): ?>
             <h2 class="mt">Past events</h2>
-            <ul class="link-list">
-                <?php foreach ($past as $ev): ?>
-                    <li><a href="<?= url('/events/' . $ev['slug']) ?>"><?= e($ev['title']) ?></a> <span class="muted small"><?= e(format_date($ev['starts_at'])) ?></span></li>
-                <?php endforeach; ?>
-            </ul>
+            <?php $byYear = []; foreach ($past as $ev) { $byYear[date('Y', strtotime($ev['starts_at']))][] = $ev; } ?>
+            <?php foreach ($byYear as $year => $evs): ?>
+                <h3 class="past-year"><?= e((string) $year) ?></h3>
+                <div class="past-grid">
+                    <?php foreach ($evs as $ev): ?>
+                        <a class="card past-card" href="<?= url('/events/' . $ev['slug']) ?>">
+                            <div class="past-cover"><?php if ($ev['cover']): ?><img src="<?= e(url('uploads/' . $ev['cover'])) ?>" alt="" loading="lazy"><?php else: ?><?= icon('calendar', 34) ?><?php endif; ?></div>
+                            <div class="past-body">
+                                <h4><?= e($ev['title']) ?></h4>
+                                <p class="muted small meta-line"><span><?= icon('clock', 14) ?><?= e(format_date($ev['starts_at'], 'j M Y')) ?></span><?php if ($ev['venue']): ?><span><?= icon('map-pin', 14) ?><?= e($ev['venue']) ?></span><?php endif; ?></p>
+                                <?php if ((int) $ev['photo_count'] || $ev['recap']): ?><p class="small past-extra"><?= icon('image', 14) ?><?= (int) $ev['photo_count'] ? (int) $ev['photo_count'] . ' photo' . ((int) $ev['photo_count'] > 1 ? 's' : '') : 'Write-up' ?></p><?php endif; ?>
+                            </div>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endforeach; ?>
         <?php endif; ?>
     </div>
 </section>

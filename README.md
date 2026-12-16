@@ -51,6 +51,7 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 - `004_payments.sql`: donor email and submitter IP on payments (step 3).
 - `005_member_ids_feed.sql`: member IDs and the community feed. Afterwards, open Admin → Dashboard and click **Give them the next IDs** so existing members get an ID.
 - `006_theme_home.sql`: colour theme setting and homepage photos.
+- `007_past_events_map.sql`: past-event write-ups and photo galleries, and the "show me on the member map" choice.
 
 After step 3, also make `storage/receipts/` writable (permissions 755, owned by your cPanel user).
 

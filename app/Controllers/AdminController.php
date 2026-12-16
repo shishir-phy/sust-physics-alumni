@@ -228,6 +228,35 @@ final class AdminController
         redirect('/admin/members/' . $m['id']);
     }
 
+    /** Set the date a member joined, e.g. to match the association's paper records. */
+    public function joinedUpdate(string $id): void
+    {
+        $m = DB::one('SELECT * FROM users WHERE id = ?', [(int) $id]) ?? abort(404);
+        $raw = (string) input('membership_since', '');
+        $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $raw);
+        if (!$d || $d->format('Y-m-d') !== $raw || $raw < '1990-01-01' || $raw > date('Y-m-d')) {
+            flash('error', 'Enter a valid joining date between 1 Jan 1990 and today.');
+            redirect('/admin/members/' . $m['id']);
+        }
+        DB::update('users', ['membership_since' => $raw, 'updated_at' => now()], 'id = :id', ['id' => $m['id']]);
+        $msg = 'Joining date set to ' . format_date($raw) . '.';
+
+        // Optionally give a member ID whose year matches the joining year (LM-2024-…).
+        $year = (int) $d->format('Y');
+        if (input('match_id') && $m['member_id']
+            && (int) substr((string) $m['member_id'], 3, 4) !== $year) {
+            try {
+                $new = MemberId::change((int) $m['id'], MemberId::suggest(str_starts_with((string) $m['member_id'], 'LM-') ? 'life' : 'general', $year), Auth::id());
+                $msg .= ' Member ID changed to ' . $new . '.';
+            } catch (MemberIdException $ex) {
+                $msg .= ' The member ID was not changed: ' . $ex->getMessage();
+            }
+        }
+        error_log(sprintf('[membership] admin %d set joining date of user %d to %s', Auth::id(), $m['id'], $raw));
+        flash('success', $msg);
+        redirect('/admin/members/' . $m['id']);
+    }
+
     public function comingSoon(): void
     {
         view('pages/coming-soon', ['title' => ucfirst(basename(current_path()))], 'layouts/admin');

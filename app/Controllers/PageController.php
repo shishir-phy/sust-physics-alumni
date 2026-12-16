@@ -15,7 +15,8 @@ final class PageController
             'countries' => (int) DB::value("SELECT COUNT(DISTINCT country) FROM users WHERE status = 'active' AND country IS NOT NULL"),
             'sessions'  => (int) DB::value("SELECT COUNT(DISTINCT session) FROM users WHERE status = 'active'"),
         ];
-        $events = DB::all("SELECT * FROM events WHERE status = 'published' AND starts_at >= NOW() ORDER BY starts_at LIMIT 3");
+        $events = DB::all("SELECT e.*, (SELECT path FROM event_images WHERE event_id = e.id ORDER BY sort_order, id LIMIT 1) AS cover
+            FROM events e WHERE e.status = 'published' AND e.starts_at >= NOW() ORDER BY e.starts_at LIMIT 3");
         $news = DB::all("SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC LIMIT 3");
         $committee = DB::all(
             'SELECT c.*, COALESCE(c.photo, u.photo) AS photo FROM committee_members c LEFT JOIN users u ON u.id = c.user_id
