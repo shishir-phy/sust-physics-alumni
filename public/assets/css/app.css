@@ -1017,3 +1017,15 @@ a:hover > .link-arrow { transform: translateX(3px); }
 .admin-sidebar nav a, .admin-sidebar nav .link-button { display: flex; align-items: center; gap: .65rem; }
 .admin-sidebar nav .icon { opacity: .75; }
 .admin-sidebar nav a.active .icon { opacity: 1; }
+
+/* Banner panel: compact, wide and low, so more of the photo shows */
+@media (min-width: 641px) {
+    .home-hero .hero-content { width: min(1320px, 100% - 2.5rem); padding: 4rem 0 3.25rem; }
+    .hero-panel { max-width: 860px; padding: 1.15rem 1.6rem 1.25rem; border-radius: 16px; background: rgb(10 16 14 / .5); }
+    .hero-panel .eyebrow { font-size: .68rem; padding: .22rem .6rem; margin-bottom: .55rem; }
+    .hero-panel h1 { font-size: clamp(1.55rem, 2.6vw, 2.15rem); line-height: 1.15; margin-bottom: .45rem; }
+    .hero-panel .lead { font-size: .98rem; line-height: 1.55; max-width: none; }
+    .hero-panel .hero-actions { margin-top: .9rem; gap: .6rem; }
+    .hero-panel .btn-lg { padding: .55rem 1.1rem; font-size: .95rem; border-radius: 10px; }
+    .hero-panel .btn-lg .icon { width: 18px; height: 18px; }
+}
