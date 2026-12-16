@@ -20,8 +20,11 @@ $user = auth();
             <img src="<?= asset('img/favicon.svg') ?>" alt="" width="36" height="36">
             <span><strong><?= $user['role'] === 'admin' ? 'Admin' : 'EC panel' ?></strong><small>SUST Physics Alumni</small></span>
         </a>
-        <div class="admin-tools"><?php App\Core\View::partial('mode-toggle'); ?></div>
-        <nav>
+        <div class="admin-tools">
+            <?php App\Core\View::partial('mode-toggle'); ?>
+            <button type="button" class="admin-nav-toggle" data-admin-nav-toggle aria-expanded="false" aria-controls="admin-nav"><?= icon('menu', 18) ?>Menu</button>
+        </div>
+        <nav id="admin-nav">
             <a href="<?= url('/admin') ?>"<?= current_path() === '/admin' ? ' class="active"' : '' ?>><?= icon('dashboard', 18) ?>Dashboard</a>
             <a href="<?= url('/admin/news') ?>"<?= nav_active('/admin/news') ?>><?= icon('news', 18) ?>News</a>
             <a href="<?= url('/admin/events') ?>"<?= nav_active('/admin/events') ?>><?= icon('calendar', 18) ?>Events</a>

@@ -352,3 +352,38 @@ document.addEventListener('DOMContentLoaded', () => {
         r.addEventListener('change', () => document.documentElement.setAttribute('data-theme', r.value));
     });
 });
+
+// Admin: collapsible menu on phones.
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.querySelector('[data-admin-nav-toggle]');
+    if (!btn) return;
+    const side = btn.closest('.admin-sidebar');
+    btn.addEventListener('click', () => {
+        const open = side.classList.toggle('nav-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+});
+
+// Tables: when a table is wider than its box, show each row as a card
+// (column name beside each value) instead of scrolling sideways.
+document.addEventListener('DOMContentLoaded', () => {
+    const tables = [...document.querySelectorAll('.table-wrap > table.table')];
+    if (!tables.length) return;
+    tables.forEach((t) => {
+        const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+        t.querySelectorAll('tbody tr').forEach((tr) => {
+            [...tr.children].forEach((td, i) => {
+                if (!td.textContent.trim() && !td.querySelector('img, input, button, select, a')) { td.classList.add('td-blank'); return; }
+                if (heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]);
+            });
+        });
+    });
+    const fit = () => tables.forEach((t) => {
+        t.classList.remove('table-stack');
+        const wrap = t.parentElement;
+        if (wrap.scrollWidth > wrap.clientWidth + 1) t.classList.add('table-stack');
+    });
+    fit();
+    let timer;
+    window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(fit, 150); });
+});

@@ -1215,3 +1215,54 @@ html[data-mode=dark] .member-map .leaflet-tile { filter: brightness(.75) contras
 .comment-form textarea { min-width: 0; }
 .site-footer .footer-contact { display: flex; align-items: flex-start; gap: .5rem; }
 .site-footer .footer-contact .icon { flex: none; }
+
+/* Tables too wide for their box: one card per row. */
+.table.table-stack thead { display: none; }
+.table.table-stack, .table.table-stack tbody, .table.table-stack tr, .table.table-stack td { display: block; width: 100%; }
+.table.table-stack tr { padding: .6rem .9rem; border-bottom: 1px solid var(--line); }
+.table.table-stack tr:last-child { border-bottom: 0; }
+.table.table-stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .75rem; padding: .3rem 0; border: 0; overflow-wrap: anywhere; }
+.table.table-stack td::before { content: attr(data-label); color: var(--muted); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding-top: .15rem; }
+.table.table-stack td:not([data-label]), .table.table-stack td[data-label=""] { display: block; }
+.table.table-stack td:not([data-label])::before, .table.table-stack td[data-label=""]::before { content: none; }
+.table.table-stack td:empty { display: none; }
+@media (max-width: 420px) { .table.table-stack td { grid-template-columns: 1fr; gap: .1rem; } }
+
+/* Admin on phones and tablets */
+.admin-nav-toggle { display: none; }
+.admin-main .search-form { flex-wrap: wrap; }
+.admin-main .search-form select { padding: .55rem .6rem; border: 1px solid var(--line-strong); border-radius: 10px; font: inherit; font-size: .93rem; background: var(--surface); color: var(--ink); }
+@media (max-width: 900px) {
+    .admin-sidebar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .75rem 1rem; }
+    .admin-sidebar .brand { margin: 0; flex: 1 1 auto; min-width: 0; }
+    .admin-tools { margin: 0; gap: .5rem; align-items: center; }
+    .admin-nav-toggle { display: inline-flex; align-items: center; gap: .4rem; height: 38px; padding: 0 .85rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / .25); background: rgb(255 255 255 / .08); color: #fff; font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
+    .admin-sidebar nav { display: none; flex: 1 1 100%; padding-top: .5rem; }
+    .admin-sidebar.nav-open nav { display: grid; grid-template-columns: 1fr 1fr; gap: .15rem .5rem; }
+    .admin-sidebar.nav-open nav form { grid-column: 1 / -1; }
+    .admin-sidebar nav a, .admin-sidebar .link-button { width: 100%; }
+    .admin-main .search-form { width: 100%; }
+    .admin-main .search-form input { min-width: 0; flex: 1 1 180px; }
+    .admin-main .search-form select { flex: 1 1 100%; }
+    .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .stat-tiles .tile { padding: 1rem; }
+    .stat-tiles .tile strong { font-size: 1.6rem; }
+}
+@media (max-width: 380px) { .admin-sidebar.nav-open nav { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .admin-shell { grid-template-rows: auto 1fr; } }
+.table.table-stack td > * { justify-self: start; }
+.inline-fields { flex-wrap: wrap; }
+
+/* Body text: justified paragraphs (single-line and centred text are unaffected). */
+main p:not([class]), main .lead, .prose p, .card p:not([class]) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+main p.muted:not(.small):not(.meta-line), main ul:not([class]) > li, main ol:not([class]) > li, .prose li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.error-page p, .empty p, .empty, .center p, p.center, .about-values p, .text-center p { text-align: center; }
+main .link-list li, main .timeline li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+main :is(.error-page, .empty, .center, .about-values, .text-center) p:not(#_), main p.center:not(#_) { text-align: center; }
+.table.table-stack td[data-label]:not([data-label=""]) { display: block; position: relative; padding-left: 8.25rem; min-height: 1.6rem; }
+.table.table-stack td[data-label]:not([data-label=""])::before { position: absolute; left: 0; top: .35rem; width: 7.5rem; }
+@media (max-width: 420px) {
+    .table.table-stack td[data-label]:not([data-label=""]) { padding-left: 0; }
+    .table.table-stack td[data-label]:not([data-label=""])::before { position: static; display: block; width: auto; }
+}
+.table.table-stack td.td-blank { display: none; }
