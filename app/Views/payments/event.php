@@ -5,7 +5,7 @@
         <h1>Pay your registration fee</h1>
         <p class="lead">
             Amount: <strong><?= e(money($reg['amount_due'])) ?></strong>
-            (<?= $reg['attendee_type'] === 'member' ? 'member' : 'non-member' ?><?= (int) $reg['adult_guests'] ? ' + ' . (int) $reg['adult_guests'] . ' adult guest' . ((int) $reg['adult_guests'] > 1 ? 's' : '') : '' ?><?= (int) $reg['child_guests'] ? ' + ' . (int) $reg['child_guests'] . ' child' . ((int) $reg['child_guests'] > 1 ? 'ren' : '') . ' over 5' : '' ?>)
+            (<?= $reg['attendee_type'] === 'member' ? 'member' : 'non-member' ?><?= (int) $reg['adult_guests'] ? ' + ' . (int) $reg['adult_guests'] . ' adult guest' . ((int) $reg['adult_guests'] > 1 ? 's' : '') : '' ?><?= (int) $reg['child_guests'] ? ' + ' . (int) $reg['child_guests'] . ' child' . ((int) $reg['child_guests'] > 1 ? 'ren' : '') . ' over 5' : '' ?><?= (int) ($reg['small_children'] ?? 0) ? ' + ' . (int) $reg['small_children'] . ' child' . ((int) $reg['small_children'] > 1 ? 'ren' : '') . ' 5 or under (free)' : '' ?>)
         </p>
     </div>
 </section>

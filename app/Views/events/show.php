@@ -13,11 +13,13 @@ $statusText = [
 $fee = fn ($x) => (float) $x > 0 ? e(money($x)) : 'Free';
 $maxGuests = (int) $event['max_guests'];
 $anyFee = (float) $event['member_fee'] + (float) $event['nonmember_fee'] + (float) $event['adult_guest_fee'] + (float) $event['child_guest_fee'] > 0;
-$guestsText = function (int $a, int $c): string {
+$guestsText = function (int $a, int $c, int $s = 0): string {
     $parts = [];
     if ($a) { $parts[] = $a . ' adult' . ($a > 1 ? 's' : ''); }
     if ($c) { $parts[] = $c . ' child' . ($c > 1 ? 'ren' : '') . ' over 5'; }
-    return $parts ? 'You + ' . implode(' and ', $parts) : 'Just you';
+    if ($s) { $parts[] = $s . ' child' . ($s > 1 ? 'ren' : '') . ' 5 or under'; }
+    $last = array_pop($parts);
+    return $last ? 'You + ' . ($parts ? implode(', ', $parts) . ' and ' : '') . $last : 'Just you';
 };
 ?>
 <?php if ($images): ?>
@@ -68,7 +70,7 @@ $guestsText = function (int $a, int $c): string {
                 <?php if ($active): ?>
                     <?php [$cls, $txt] = $statusText[$mine['status']]; ?>
                     <p><span class="badge <?= $cls ?>"><?= $txt ?></span></p>
-                    <p class="small"><?= e($guestsText((int) $mine['adult_guests'], (int) $mine['child_guests'])) ?> · registered as a <?= $mine['attendee_type'] === 'member' ? 'member' : 'non-member' ?><?= (float) $mine['amount_due'] > 0 ? ' · ' . e(money($mine['amount_due'])) : '' ?></p>
+                    <p class="small"><?= e($guestsText((int) $mine['adult_guests'], (int) $mine['child_guests'], (int) $mine['small_children'])) ?> · registered as a <?= $mine['attendee_type'] === 'member' ? 'member' : 'non-member' ?><?= (float) $mine['amount_due'] > 0 ? ' · ' . e(money($mine['amount_due'])) : '' ?></p>
                     <?php if ($mine['status'] === 'awaiting_payment'): ?>
                         <p class="muted small">Pay <?= e(money($mine['amount_due'])) ?> by bank transfer, then submit the transaction details to confirm your place.</p>
                         <p><a class="btn btn-accent btn-block" href="<?= url('/events/' . $event['slug'] . '/pay') ?>">Pay and submit details</a></p>
@@ -110,7 +112,9 @@ $guestsText = function (int $a, int $c): string {
                                     <select name="child_guests" data-children><?php for ($i = 0; $i <= $maxGuests; $i++): ?><option value="<?= $i ?>"><?= $i ?></option><?php endfor; ?></select>
                                 </label>
                             </div>
-                            <p class="muted small">Children 5 years old or under come free; you don’t need to add them.</p>
+                            <label>Children 5 years old or under <small class="muted">(free, not counted in the guest limit)</small>
+                                <select name="small_children"><?php for ($i = 0; $i <= EventController::MAX_SMALL_CHILDREN; $i++): ?><option value="<?= $i ?>"><?= $i ?></option><?php endfor; ?></select>
+                            </label>
                             <p class="field-error" data-guest-error hidden>Up to <?= $maxGuests ?> guest<?= $maxGuests > 1 ? 's' : '' ?> in total.</p>
                         <?php endif; ?>
                         <label>Note <small class="muted">(optional, e.g. dietary needs, children’s ages)</small>

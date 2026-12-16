@@ -27,7 +27,7 @@ final class EventController
     public function index(): void
     {
         $upcoming = DB::all("SELECT e.*,
-                (SELECT COALESCE(SUM(1 + r.adult_guests + r.child_guests), 0) FROM event_registrations r WHERE r.event_id = e.id AND r.status <> 'cancelled') AS taken,
+                (SELECT COALESCE(SUM(1 + r.adult_guests + r.child_guests + r.small_children), 0) FROM event_registrations r WHERE r.event_id = e.id AND r.status <> 'cancelled') AS taken,
                 (SELECT path FROM event_images i WHERE i.event_id = e.id ORDER BY i.sort_order, i.id LIMIT 1) AS thumb
             FROM events e WHERE e.status IN ('published','cancelled') AND COALESCE(e.ends_at, e.starts_at) >= NOW() ORDER BY e.starts_at");
         $past = DB::all("SELECT e.*, (SELECT path FROM event_images WHERE event_id = e.id ORDER BY sort_order, id LIMIT 1) AS cover,
@@ -80,6 +80,9 @@ final class EventController
         return (int) $event['open_to_nonmembers'] === 1 ? 'nonmember' : null;
     }
 
+    /** Most free children (5 or under) one registration can list. */
+    public const MAX_SMALL_CHILDREN = 6;
+
     public static function amountDue(array $event, string $type, int $adults, int $children): float
     {
         $base = $type === 'member' ? (float) $event['member_fee'] : (float) $event['nonmember_fee'];
@@ -100,6 +103,9 @@ final class EventController
         $max = (int) $event['max_guests'];
         $adults = max(0, (int) input('adult_guests', 0));
         $children = max(0, (int) input('child_guests', 0));
+        // Children 5 or under are free and don't count toward the guest limit,
+        // but they do count as people (food, seating, capacity).
+        $small = $max ? min(self::MAX_SMALL_CHILDREN, max(0, (int) input('small_children', 0))) : 0;
         if ($adults + $children > $max) {
             flash('error', $max ? "You can bring up to $max guest" . ($max > 1 ? 's' : '') . ' in total.' : 'This event doesn’t allow guests.');
             redirect('/events/' . $slug);
@@ -115,7 +121,7 @@ final class EventController
         $pdo = DB::pdo();
         $pdo->beginTransaction();
         DB::query('SELECT id FROM events WHERE id = ? FOR UPDATE', [$event['id']]);
-        $reason = $this->closedReason($event, $this->seatsTaken((int) $event['id']), 1 + $adults + $children);
+        $reason = $this->closedReason($event, $this->seatsTaken((int) $event['id']), 1 + $adults + $children + $small);
         if ($reason !== null) {
             $pdo->rollBack();
             flash('error', $reason);
@@ -126,6 +132,7 @@ final class EventController
             'attendee_type' => $type,
             'adult_guests'  => $adults,
             'child_guests'  => $children,
+            'small_children' => $small,
             'status'        => $due > 0 ? 'awaiting_payment' : 'confirmed',
             'amount_due'    => $due,
             'note'          => mb_substr((string) input('note', ''), 0, 255) ?: null,
@@ -159,7 +166,7 @@ final class EventController
 
     private function seatsTaken(int $eventId): int
     {
-        return (int) DB::value("SELECT COALESCE(SUM(1 + adult_guests + child_guests), 0) FROM event_registrations WHERE event_id = ? AND status <> 'cancelled'", [$eventId]);
+        return (int) DB::value("SELECT COALESCE(SUM(1 + adult_guests + child_guests + small_children), 0) FROM event_registrations WHERE event_id = ? AND status <> 'cancelled'", [$eventId]);
     }
 
     /** Why registration is closed, or null if open for $seats more people. */
@@ -189,7 +196,7 @@ final class EventController
     {
         $events = DB::all("SELECT e.*,
                 (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id AND r.status <> 'cancelled') AS regs,
-                (SELECT COALESCE(SUM(1 + r.adult_guests + r.child_guests), 0) FROM event_registrations r WHERE r.event_id = e.id AND r.status <> 'cancelled') AS seats
+                (SELECT COALESCE(SUM(1 + r.adult_guests + r.child_guests + r.small_children), 0) FROM event_registrations r WHERE r.event_id = e.id AND r.status <> 'cancelled') AS seats
             FROM events e ORDER BY e.starts_at DESC");
         view('admin/events/index', ['title' => 'Events', 'events' => $events], 'layouts/admin');
     }
@@ -246,12 +253,12 @@ final class EventController
             header('Content-Disposition: attachment; filename="attendees-' . $event['slug'] . '.csv"');
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // so Excel reads Bangla names correctly
-            fputcsv($out, ['Name', 'Email', 'Phone', 'Session', 'Type', 'Adult guests', 'Child guests (over 5)', 'People', 'Status', 'Amount due', 'Note', 'Registered']);
+            fputcsv($out, ['Name', 'Email', 'Phone', 'Session', 'Type', 'Adult guests', 'Child guests (over 5)', 'Children 5 or under', 'People', 'Status', 'Amount due', 'Note', 'Registered']);
             foreach ($rows as $r) {
                 csv_row($out, [
                     $r['full_name'], $r['email'], $r['phone'], $r['session'],
                     $r['attendee_type'] === 'member' ? 'Member' : 'Non-member',
-                    $r['adult_guests'], $r['child_guests'], 1 + $r['adult_guests'] + $r['child_guests'],
+                    $r['adult_guests'], $r['child_guests'], $r['small_children'], 1 + $r['adult_guests'] + $r['child_guests'] + $r['small_children'],
                     $r['status'], $r['amount_due'], $r['note'], $r['created_at'],
                 ]);
             }
