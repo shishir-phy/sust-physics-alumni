@@ -1163,3 +1163,8 @@ html[data-mode=dark] .member-map .leaflet-tile { filter: brightness(.75) contras
     .layout-split .hero-panel .lead, .layout-fade .hero-panel .lead { font-size: 1.15rem; }
     .layout-fade .hero-panel { max-width: 640px; }
 }
+/* Menu links centred between the logo and the bell / user menu */
+@media (min-width: 1001px) {
+    .header-inner .main-nav { margin-left: auto; margin-right: auto; }
+    .header-inner .header-actions { margin-left: 0; }
+}
