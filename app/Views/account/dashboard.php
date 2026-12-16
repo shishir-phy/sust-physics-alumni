@@ -75,34 +75,34 @@ $photo = $user['photo'] ? url('uploads/' . $user['photo']) : null;
 
         <div class="card-grid">
             <a class="card" href="<?= url('/account/profile') ?>">
-                <h3>Edit profile</h3>
+                <h3 class="card-title-icon"><?= icon('edit', 20) ?>Edit profile</h3>
                 <p class="muted">Update your photo, job, contact details and what other members can see.</p>
             </a>
             <a class="card" href="<?= url('/account/payments') ?>">
-                <h3>My payments</h3>
+                <h3 class="card-title-icon"><?= icon('card', 20) ?>My payments</h3>
                 <p class="muted">Membership fees, event fees and donations, with their status.</p>
             </a>
             <a class="card" href="<?= url('/account/password') ?>">
-                <h3>Change password</h3>
+                <h3 class="card-title-icon"><?= icon('lock', 20) ?>Change password</h3>
                 <p class="muted">Keep your account secure.</p>
             </a>
             <?php if ($hasAccess): ?>
                 <a class="card" href="<?= url('/directory') ?>">
-                    <h3>Alumni directory</h3>
+                    <h3 class="card-title-icon"><?= icon('directory', 20) ?>Alumni directory</h3>
                     <p class="muted">Find and contact fellow alumni.</p>
                 </a>
                 <a class="card" href="<?= url('/events') ?>">
-                    <h3>Events</h3>
+                    <h3 class="card-title-icon"><?= icon('calendar', 20) ?>Events</h3>
                     <p class="muted">RSVP for reunions and seminars.</p>
                 </a>
                 <a class="card" href="<?= url('/jobs') ?>">
-                    <h3>Job board</h3>
+                    <h3 class="card-title-icon"><?= icon('briefcase', 20) ?>Job board</h3>
                     <p class="muted">Browse or share opportunities.</p>
                 </a>
             <?php endif; ?>
             <?php if (Membership::canManageContent($user)): ?>
                 <a class="card" href="<?= url('/admin') ?>">
-                    <h3><?= $user['role'] === 'admin' ? 'Admin panel' : 'EC dashboard' ?></h3>
+                    <h3 class="card-title-icon"><?= icon('shield', 20) ?><?= $user['role'] === 'admin' ? 'Admin panel' : 'EC dashboard' ?></h3>
                     <p class="muted">Post news and events, review job posts.</p>
                 </a>
             <?php endif; ?>

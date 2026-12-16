@@ -22,25 +22,25 @@ $user = auth();
         </a>
         <div class="admin-tools"><?php App\Core\View::partial('mode-toggle'); ?></div>
         <nav>
-            <a href="<?= url('/admin') ?>"<?= current_path() === '/admin' ? ' class="active"' : '' ?>>Dashboard</a>
-            <a href="<?= url('/admin/news') ?>"<?= nav_active('/admin/news') ?>>News</a>
-            <a href="<?= url('/admin/events') ?>"<?= nav_active('/admin/events') ?>>Events</a>
-            <a href="<?= url('/admin/jobs') ?>"<?= nav_active('/admin/jobs') ?>>Jobs</a>
+            <a href="<?= url('/admin') ?>"<?= current_path() === '/admin' ? ' class="active"' : '' ?>><?= icon('dashboard', 18) ?>Dashboard</a>
+            <a href="<?= url('/admin/news') ?>"<?= nav_active('/admin/news') ?>><?= icon('news', 18) ?>News</a>
+            <a href="<?= url('/admin/events') ?>"<?= nav_active('/admin/events') ?>><?= icon('calendar', 18) ?>Events</a>
+            <a href="<?= url('/admin/jobs') ?>"<?= nav_active('/admin/jobs') ?>><?= icon('briefcase', 18) ?>Jobs</a>
             <?php $openReports = (int) App\Core\DB::value("SELECT COUNT(DISTINCT post_id) FROM feed_reports WHERE status = 'open'"); ?>
-            <a href="<?= url('/admin/feed') ?>"<?= nav_active('/admin/feed') ?>>Community<?= $openReports ? ' <span class="count-pill">' . $openReports . '</span>' : '' ?></a>
+            <a href="<?= url('/admin/feed') ?>"<?= nav_active('/admin/feed') ?>><?= icon('message', 18) ?>Community<?= $openReports ? ' <span class="count-pill">' . $openReports . '</span>' : '' ?></a>
             <?php if ($user['role'] === 'admin'): ?>
-                <a href="<?= url('/admin/members') ?>"<?= nav_active('/admin/members') ?>>Members</a>
-                <a href="<?= url('/admin/payments') ?>"<?= nav_active('/admin/payments') ?>>Payments</a>
-                <a href="<?= url('/admin/bank-accounts') ?>"<?= nav_active('/admin/bank-accounts') ?>>Bank accounts</a>
-                <a href="<?= url('/admin/committee') ?>"<?= nav_active('/admin/committee') ?>>Committee</a>
-                <a href="<?= url('/admin/homepage') ?>"<?= nav_active('/admin/homepage') ?>>Homepage photos</a>
-                <a href="<?= url('/admin/settings') ?>"<?= nav_active('/admin/settings') ?>>Settings</a>
+                <a href="<?= url('/admin/members') ?>"<?= nav_active('/admin/members') ?>><?= icon('users', 18) ?>Members</a>
+                <a href="<?= url('/admin/payments') ?>"<?= nav_active('/admin/payments') ?>><?= icon('card', 18) ?>Payments</a>
+                <a href="<?= url('/admin/bank-accounts') ?>"<?= nav_active('/admin/bank-accounts') ?>><?= icon('bank', 18) ?>Bank accounts</a>
+                <a href="<?= url('/admin/committee') ?>"<?= nav_active('/admin/committee') ?>><?= icon('award', 18) ?>Committee</a>
+                <a href="<?= url('/admin/homepage') ?>"<?= nav_active('/admin/homepage') ?>><?= icon('image', 18) ?>Homepage photos</a>
+                <a href="<?= url('/admin/settings') ?>"<?= nav_active('/admin/settings') ?>><?= icon('settings', 18) ?>Settings</a>
             <?php endif; ?>
             <hr>
-            <a href="<?= url('/') ?>">View site</a>
+            <a href="<?= url('/') ?>"><?= icon('external', 18) ?>View site</a>
             <form method="post" action="<?= url('/logout') ?>">
                 <?= csrf_field() ?>
-                <button type="submit" class="link-button">Log out (<?= e($user['full_name']) ?>)</button>
+                <button type="submit" class="link-button"><?= icon('logout', 18) ?>Log out (<?= e($user['full_name']) ?>)</button>
             </form>
         </nav>
     </aside>

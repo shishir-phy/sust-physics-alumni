@@ -21,16 +21,16 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
             <?php App\Core\View::partial('brand', ['size' => 'header']); ?>
         </a>
         <nav class="main-nav" data-nav>
-            <a href="<?= url('/about') ?>"<?= nav_active('/about') ?>>About</a>
-            <a href="<?= url('/committee') ?>"<?= nav_active('/committee') ?>>Committee</a>
-            <a href="<?= url('/events') ?>"<?= nav_active('/events') ?>>Events</a>
-            <a href="<?= url('/news') ?>"<?= nav_active('/news') ?>>News</a>
-            <a href="<?= url('/jobs') ?>"<?= nav_active('/jobs') ?>>Jobs</a>
-            <a href="<?= url('/directory') ?>"<?= nav_active('/directory') ?>>Directory</a>
-            <a href="<?= url('/feed') ?>"<?= nav_active('/feed') ?>>Community</a>
-            <a href="<?= url('/donate') ?>"<?= nav_active('/donate') ?>>Donate</a>
+            <a href="<?= url('/about') ?>"<?= nav_active('/about') ?>><?= icon('info', 17, 'nav-icon') ?>About</a>
+            <a href="<?= url('/committee') ?>"<?= nav_active('/committee') ?>><?= icon('users', 17, 'nav-icon') ?>Committee</a>
+            <a href="<?= url('/events') ?>"<?= nav_active('/events') ?>><?= icon('calendar', 17, 'nav-icon') ?>Events</a>
+            <a href="<?= url('/news') ?>"<?= nav_active('/news') ?>><?= icon('news', 17, 'nav-icon') ?>News</a>
+            <a href="<?= url('/jobs') ?>"<?= nav_active('/jobs') ?>><?= icon('briefcase', 17, 'nav-icon') ?>Jobs</a>
+            <a href="<?= url('/directory') ?>"<?= nav_active('/directory') ?>><?= icon('directory', 17, 'nav-icon') ?>Directory</a>
+            <a href="<?= url('/feed') ?>"<?= nav_active('/feed') ?>><?= icon('message', 17, 'nav-icon') ?>Community</a>
+            <a href="<?= url('/donate') ?>"<?= nav_active('/donate') ?>><?= icon('heart', 17, 'nav-icon') ?>Donate</a>
             <?php if (!$user): ?>
-                <a href="<?= url('/login') ?>" class="nav-mobile-only<?= current_path() === '/login' ? ' active' : '' ?>">Log in</a>
+                <a href="<?= url('/login') ?>" class="nav-mobile-only<?= current_path() === '/login' ? ' active' : '' ?>"><?= icon('login', 17, 'nav-icon') ?>Log in</a>
             <?php endif; ?>
         </nav>
         <div class="header-actions">
@@ -38,8 +38,8 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
                 <?php App\Core\View::partial('user-menu', ['user' => $user]); ?>
             <?php else: ?>
                 <?php App\Core\View::partial('mode-toggle'); ?>
-                <a href="<?= url('/login') ?>" class="header-login<?= current_path() === '/login' ? ' active' : '' ?>">Log in</a>
-                <a href="<?= url('/register') ?>" class="btn btn-sm btn-accent header-join">Join</a>
+                <a href="<?= url('/login') ?>" class="header-login<?= current_path() === '/login' ? ' active' : '' ?>"><?= icon('login', 17) ?>Log in</a>
+                <a href="<?= url('/register') ?>" class="btn btn-sm btn-accent header-join"><?= icon('user-plus', 16) ?>Join</a>
             <?php endif; ?>
         </div>
         <button class="nav-toggle" aria-label="Menu" aria-expanded="false" data-nav-toggle>
@@ -78,9 +78,9 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
         </div>
         <div>
             <h4>Contact</h4>
-            <p class="muted"><?= e(App\Core\Settings::get('contact_address')) ?></p>
+            <p class="muted footer-contact"><?= icon('map-pin', 16) ?><span><?= e(App\Core\Settings::get('contact_address')) ?></span></p>
             <?php if ($email = App\Core\Settings::get('contact_email')): ?>
-                <a href="mailto:<?= e($email) ?>"><?= e($email) ?></a>
+                <a class="footer-contact" href="mailto:<?= e($email) ?>"><?= icon('mail', 16) ?><span><?= e($email) ?></span></a>
             <?php endif; ?>
         </div>
     </div>
@@ -88,9 +88,9 @@ $pageTitle = isset($title) && $title ? $title . ' | ' . config('app.short') : co
         <span>&copy; <?= date('Y') ?> SUST Physics Alumni Association</span>
         <span class="mode-switch" role="group" aria-label="Appearance">
             <span class="muted">Appearance</span>
-            <button type="button" data-mode-set="auto">Device</button>
-            <button type="button" data-mode-set="light">Light</button>
-            <button type="button" data-mode-set="dark">Dark</button>
+            <button type="button" data-mode-set="auto"><?= icon('monitor', 14) ?>Device</button>
+            <button type="button" data-mode-set="light"><?= icon('sun', 14) ?>Light</button>
+            <button type="button" data-mode-set="dark"><?= icon('moon', 14) ?>Dark</button>
         </span>
     </div>
 </footer>

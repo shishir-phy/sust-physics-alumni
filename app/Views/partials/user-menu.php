@@ -20,23 +20,23 @@ $item = fn (string $href, string $prefix) => ' href="' . url($href) . '"' . (str
             <span class="small muted"><?= e(Membership::label($user)) ?><?php if (!empty($user['member_id'])): ?> · <span class="nowrap"><?= e($user['member_id']) ?></span><?php endif; ?></span>
         </div>
         <?php if (can_manage()): ?>
-            <a<?= $item('/admin', '/admin') ?>><?= $user['role'] === 'admin' ? 'Admin panel' : 'EC panel' ?></a>
+            <a<?= $item('/admin', '/admin') ?>><span><?= icon('shield') ?><?= $user['role'] === 'admin' ? 'Admin panel' : 'EC panel' ?></span></a>
         <?php endif; ?>
-        <a<?= $item('/notifications', '/notifications') ?>>Notifications<?php if ($unread): ?> <span class="bell-count"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?></a>
-        <a href="<?= url('/account') ?>"<?= $path === '/account' ? ' class="active" aria-current="page"' : '' ?>>My account</a>
-        <a<?= $item('/account/profile', '/account/profile') ?>>Edit profile</a>
-        <a<?= $item('/account/payments', '/account/payments') ?>>My payments</a>
+        <a<?= $item('/notifications', '/notifications') ?>><span><?= icon('bell') ?>Notifications</span><?php if ($unread): ?> <span class="bell-count"><?= $unread > 9 ? '9+' : $unread ?></span><?php endif; ?></a>
+        <a href="<?= url('/account') ?>"<?= $path === '/account' ? ' class="active" aria-current="page"' : '' ?>><span><?= icon('user') ?>My account</span></a>
+        <a<?= $item('/account/profile', '/account/profile') ?>><span><?= icon('edit') ?>Edit profile</span></a>
+        <a<?= $item('/account/payments', '/account/payments') ?>><span><?= icon('card') ?>My payments</span></a>
         <div class="user-menu-mode" role="group" aria-label="Appearance">
             <span class="small muted">Appearance</span>
             <span class="seg">
-                <button type="button" data-mode-set="auto">Device</button>
-                <button type="button" data-mode-set="light">Light</button>
-                <button type="button" data-mode-set="dark">Dark</button>
+                <button type="button" data-mode-set="auto"><?= icon('monitor', 14) ?>Device</button>
+                <button type="button" data-mode-set="light"><?= icon('sun', 14) ?>Light</button>
+                <button type="button" data-mode-set="dark"><?= icon('moon', 14) ?>Dark</button>
             </span>
         </div>
         <form method="post" action="<?= url('/logout') ?>">
             <?= csrf_field() ?>
-            <button type="submit" class="user-menu-logout">Log out</button>
+            <button type="submit" class="user-menu-logout"><span><?= icon('logout') ?>Log out</span></button>
         </form>
     </div>
 </details>
