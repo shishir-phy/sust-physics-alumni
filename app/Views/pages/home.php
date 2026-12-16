@@ -4,7 +4,7 @@ use App\Core\View;
 /** @var array $slides @var array $stats @var array $events @var array $news @var array $committee */
 $pos = fn (array $s) => sprintf('object-position:%s%% %s%%', $s['focus_x'], $s['focus_y']);
 ?>
-<section class="home-hero" data-slideshow<?= count($slides) > 1 ? ' data-autoplay="7000"' : '' ?> aria-roledescription="carousel" aria-label="Photos from SUST">
+<section class="home-hero layout-<?= e(App\Core\HomeSlides::layout()) ?>" data-slideshow<?= count($slides) > 1 ? ' data-autoplay="7000"' : '' ?> aria-roledescription="carousel" aria-label="Photos from SUST">
     <div class="hero-slides">
         <?php foreach ($slides as $k => $s): ?>
             <figure class="banner-slide<?= $k === 0 ? ' active' : '' ?>" aria-hidden="<?= $k === 0 ? 'false' : 'true' ?>">

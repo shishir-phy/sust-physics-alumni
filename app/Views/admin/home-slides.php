@@ -31,6 +31,13 @@
             </div>
         <?php endforeach; ?>
     </div>
+    <fieldset class="card">
+        <legend>Banner layout</legend>
+        <?php foreach (App\Core\HomeSlides::LAYOUTS as $key => $label): ?>
+            <label class="check"><input type="radio" name="layout" value="<?= e($key) ?>"<?= App\Core\HomeSlides::layout() === $key ? ' checked' : '' ?>> <?= e($label) ?></label>
+        <?php endforeach; ?>
+        <p class="small muted">On phones both layouts show the photo with the text underneath.</p>
+    </fieldset>
     <div class="card">
         <label>Add photos <small class="muted">(JPG, PNG or WebP, up to 3 MB each; up to <?= App\Core\HomeSlides::MAX ?> photos in total)</small>
             <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple>

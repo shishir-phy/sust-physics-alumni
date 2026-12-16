@@ -8,6 +8,18 @@ final class HomeSlides
 {
     public const MAX = 8;
 
+    /** Banner layouts the admin can choose: key => label. */
+    public const LAYOUTS = [
+        'fade'  => 'Photo across the full width, text on a soft dark fade on the left',
+        'split' => 'Text on a colour block on the left, photo beside it',
+    ];
+
+    public static function layout(): string
+    {
+        $l = (string) Settings::get('home_layout', 'fade');
+        return isset(self::LAYOUTS[$l]) ? $l : 'fade';
+    }
+
     /** Built-in photos, used while no photos have been saved in the database. */
     public const DEFAULTS = ['main-gate', 'campus-road', 'campus-building', 'forest-walkway', 'campus-gate'];
 

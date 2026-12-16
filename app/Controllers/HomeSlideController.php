@@ -19,6 +19,10 @@ final class HomeSlideController
 
     public function save(): void
     {
+        $layout = (string) input('layout', '');
+        if (isset(HomeSlides::LAYOUTS[$layout])) {
+            \App\Core\Settings::set('home_layout', $layout);
+        }
         $slides = DB::all('SELECT * FROM home_slides');
         $delete = array_map('intval', (array) input('delete', []));
         $kept = 0;
