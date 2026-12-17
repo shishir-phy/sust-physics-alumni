@@ -38,7 +38,7 @@ storage/logs/   Error and mail logs
 4. **Config**: copy `app/config.sample.php` to `app/config.php` and fill in `app.url`, the `db` block and the `mail` addresses. Keep `env` as `production`.
 5. **PHP**: cPanel → MultiPHP Manager → PHP 8.1 or newer, with pdo_mysql, mbstring, gd, fileinfo, dom and curl (curl is only for link previews in the community feed).
 6. **Permissions**: `public/uploads/`, `storage/logs/` and `storage/receipts/` must be writable.
-7. **SSL**: run AutoSSL for the subdomain, then uncomment the HTTPS redirect in `public/.htaccess`.
+7. **SSL**: run AutoSSL for the subdomain and set `app.url` to the `https://` address. The site then sends plain-http visitors to https by itself (and sends HSTS); the redirect in `public/.htaccess` is optional.
 8. **First admin**: register on the site, then run `php bin/make-admin.php you@example.com` in cPanel Terminal, or in phpMyAdmin:
    `UPDATE users SET role='admin', status='active', email_verified_at=NOW(), approved_at=NOW() WHERE email='you@example.com';`
 
@@ -52,6 +52,7 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 - `005_member_ids_feed.sql`: member IDs and the community feed. Afterwards, open Admin → Dashboard and click **Give them the next IDs** so existing members get an ID.
 - `006_theme_home.sql`: colour theme setting and homepage photos.
 - `007_past_events_map.sql`: past-event write-ups and photo galleries, and the "show me on the member map" choice.
+- `008_security.sql`: remembers the network each account signed up from, to limit mass sign-ups.
 - `009_small_children.sql`: free "children 5 or under" count on event registrations (run after 008).
 - `010_committees.sql`: executive committees with terms (current, past, being prepared), an editable list of posts and mid-term changes. Existing committee entries are moved over.
 - `011_advisers.sql`: advisers as their own standing list, separate from committees.
@@ -125,5 +126,8 @@ With `mail.driver = log`, emails (verification and reset links) are written to `
 - All SQL uses prepared statements; all output is HTML-escaped. News/event/job text is plain text turned into safe HTML.
 - CSRF token on every form; session cookies are HttpOnly and SameSite=Lax (Secure on HTTPS).
 - Passwords hashed with `password_hash`; verification and reset tokens are stored only as SHA-256 hashes and are single-use.
-- Login throttling per email (5 failures / 15 min) and, more loosely, per IP.
-- Uploaded images are re-encoded with GD and given random names; PHP execution is disabled in `uploads/`.
+- Login throttling per email (5 failures / 15 min) and, more loosely, per IP. Unknown emails take as long to check as real ones.
+- Changing or resetting a password logs out every other device (sessions carry a fingerprint of the password hash).
+- Sign-ups: hidden honeypot field and at most 5 new accounts per network per hour.
+- Security headers on every page: X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, a CSP that blocks framing, plugins and off-site form posts, and HSTS on HTTPS.
+- Uploaded images are re-encoded with GD and given random names; images over 40 megapixels are refused before decoding; PHP execution is disabled in `uploads/`.
