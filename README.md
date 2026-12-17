@@ -37,7 +37,7 @@ storage/logs/   Error and mail logs
 3. **Files**: upload the repo contents (or use cPanel → Git Version Control).
 4. **Config**: copy `app/config.sample.php` to `app/config.php` and fill in `app.url`, the `db` block and the `mail` addresses. Keep `env` as `production`.
 5. **PHP**: cPanel → MultiPHP Manager → PHP 8.1 or newer, with pdo_mysql, mbstring, gd, fileinfo, dom and curl (curl is only for link previews in the community feed).
-6. **Permissions**: `public/uploads/`, `storage/logs/` and `storage/receipts/` must be writable.
+6. **Permissions**: `public/uploads/`, `storage/logs/`, `storage/receipts/` and `storage/sessions/` must be writable.
 7. **SSL**: run AutoSSL for the subdomain and set `app.url` to the `https://` address. The site then sends plain-http visitors to https by itself (and sends HSTS); the redirect in `public/.htaccess` is optional.
 8. **First admin**: register on the site, then run `php bin/make-admin.php you@example.com` in cPanel Terminal, or in phpMyAdmin:
    `UPDATE users SET role='admin', status='active', email_verified_at=NOW(), approved_at=NOW() WHERE email='you@example.com';`
@@ -130,4 +130,5 @@ With `mail.driver = log`, emails (verification and reset links) are written to `
 - Changing or resetting a password logs out every other device (sessions carry a fingerprint of the password hash).
 - Sign-ups: hidden honeypot field and at most 5 new accounts per network per hour.
 - Security headers on every page: X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, a CSP that blocks framing, plugins and off-site form posts, and HSTS on HTTPS.
+- **Keep me logged in** (ticked by default on the login form): a 60-day cookie per device (`security.remember_days`), stored only as a SHA-256 hash in `remember_tokens` (migration 012), renewed on each use, ended by logout, password change (other devices) or password reset (all devices). Without it a login lasts until the browser closes or 24 idle hours (`security.session_hours`). Sessions are kept in `storage/sessions/` so the host's shared clean-up doesn't end them early.
 - Uploaded images are re-encoded with GD and given random names; images over 40 megapixels are refused before decoding; PHP execution is disabled in `uploads/`.

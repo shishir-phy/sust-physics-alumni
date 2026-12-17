@@ -37,3 +37,4 @@ spl_autoload_register(function (string $class): void {
 
 
 App\Core\Session::start();
+App\Core\Auth::restoreFromCookie();

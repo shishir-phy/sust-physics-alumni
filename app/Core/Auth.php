@@ -46,13 +46,38 @@ final class Auth
         return $u !== null && in_array($u['role'], $roles, true);
     }
 
-    public static function login(array $user): void
+    /** Start a session from a "Keep me logged in" cookie when the browser has no login yet. */
+    public static function restoreFromCookie(): void
+    {
+        if (Session::get('user_id') || empty($_COOKIE[Remember::COOKIE])) {
+            return;
+        }
+        try {
+            $user = Remember::userFromCookie();
+        } catch (\Throwable $e) {
+            // e.g. migration 012 not run yet: carry on logged out rather than break every page.
+            error_log('Remember-me restore failed: ' . $e->getMessage());
+            return;
+        }
+        if ($user !== null) {
+            self::login($user);
+        }
+    }
+
+    public static function login(array $user, bool $remember = false): void
     {
         Session::regenerate();
         Session::set('user_id', (int) $user['id']);
         $hash = $user['password_hash'] ?? DB::value('SELECT password_hash FROM users WHERE id = ?', [$user['id']]);
         Session::set('pw', self::fingerprint(['password_hash' => $hash]));
         DB::update('users', ['last_login_at' => now()], 'id = :id', ['id' => $user['id']]);
+        if ($remember) {
+            try {
+                Remember::issue((int) $user['id']);
+            } catch (\Throwable $e) {
+                error_log('Remember-me issue failed: ' . $e->getMessage());
+            }
+        }
         self::$user = null;
         self::$loaded = false;
     }
@@ -74,6 +99,11 @@ final class Auth
 
     public static function logout(): void
     {
+        try {
+            Remember::forgetCurrent();
+        } catch (\Throwable $e) {
+            error_log('Remember-me forget failed: ' . $e->getMessage());
+        }
         Session::destroy();
         Session::start();
         self::$user = null;
