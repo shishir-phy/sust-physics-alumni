@@ -35,7 +35,7 @@ $tabs = ['pending' => 'Waiting for approval', 'unverified' => 'Email not confirm
     <?php foreach ($members as $m): ?>
         <tr>
             <td>
-                <strong><?= e($m['full_name']) ?></strong><br>
+                <strong><?= member_link($m['id'], $m['full_name']) ?></strong><br>
                 <span class="muted small"><?= e($m['email']) ?></span>
             </td>
             <td><?= e($m['session']) ?></td>

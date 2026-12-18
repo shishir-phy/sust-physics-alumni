@@ -81,6 +81,21 @@ function auth(): ?array
     return Auth::user();
 }
 
+/**
+ * A person's name that opens their profile card in a popup (see app.js). Plain text when there's no account.
+ * Without JavaScript the link goes to the directory page (or the admin page for admins).
+ */
+function member_link(int|string|null $userId, ?string $name, string $class = ''): string
+{
+    $name = (string) $name;
+    $id = (int) $userId;
+    if ($id <= 0) {
+        return e($name);
+    }
+    $href = url((is_admin() ? '/admin/members/' : '/directory/') . $id);
+    return '<a href="' . e($href) . '" class="member-link' . ($class !== '' ? ' ' . e($class) : '') . '" data-member="' . $id . '">' . e($name) . '</a>';
+}
+
 function is_admin(): bool
 {
     return Auth::hasRole('admin');

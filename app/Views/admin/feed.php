@@ -18,7 +18,7 @@
                 <strong>Reports</strong>
                 <ul class="small">
                     <?php foreach ($reports[$post['id']] as $r): ?>
-                        <li><?= e($r['full_name']) ?>, <?= e(time_ago($r['created_at'])) ?><?= $r['reason'] ? ': “' . e($r['reason']) . '”' : '' ?></li>
+                        <li><?= member_link($r['user_id'], $r['full_name']) ?>, <?= e(time_ago($r['created_at'])) ?><?= $r['reason'] ? ': “' . e($r['reason']) . '”' : '' ?></li>
                     <?php endforeach; ?>
                 </ul>
                 <div class="btn-row">

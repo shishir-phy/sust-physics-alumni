@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Auth;
 use App\Core\DB;
+use App\Core\Membership;
 use App\Core\Places;
+use App\Core\View;
 
 /** Alumni directory: lists every approved alumnus who hasn't opted out. Only subscribed members can open it. */
 final class DirectoryController
@@ -69,7 +72,7 @@ final class DirectoryController
             $points[$label] ??= ['lat' => $lat, 'lng' => $lng, 'label' => $label, 'count' => 0, 'people' => []];
             $points[$label]['count']++;
             if (count($points[$label]['people']) < 30) {
-                $points[$label]['people'][] = ['url' => url('/directory/' . $r['id']), 'name' => $r['full_name'], 'session' => $r['session']];
+                $points[$label]['people'][] = ['id' => (int) $r['id'], 'url' => url('/directory/' . $r['id']), 'name' => $r['full_name'], 'session' => $r['session']];
             }
         }
         return ['points' => array_values($points), 'people' => $people, 'countries' => count($countries)];
@@ -81,5 +84,42 @@ final class DirectoryController
         $committee = DB::all("SELECT m.position, c.term, c.slug FROM committee_members m JOIN committees c ON c.id = m.committee_id
                                WHERE m.user_id = ? AND c.status <> 'draft' ORDER BY c.status = 'current' DESC, c.term DESC", [$person['id']]);
         view('directory/show', ['title' => $person['full_name'], 'person' => $person, 'committee' => $committee]);
+    }
+
+    /**
+     * Profile card shown in the popup when a member's name is clicked (HTML fragment, no layout).
+     *  - admins see anyone, with a link to the admin page;
+     *  - members see what the directory page shows, for people listed in the directory;
+     *  - anyone else sees a short public card, only for people on a published committee or the advisers list
+     *    (they are already shown publicly on the committee page).
+     */
+    public function card(string $id): void
+    {
+        header('Cache-Control: private, no-store');
+        header('X-Robots-Tag: noindex');
+        $viewer = Auth::user();
+        $isAdmin = Auth::hasRole('admin');
+        $isMember = Membership::hasMemberAccess($viewer);
+        $person = DB::one('SELECT * FROM users WHERE id = ?', [(int) $id]);
+
+        $committee = $person ? DB::all("SELECT m.position, c.term, c.slug, c.status = 'current' AND m.served_until IS NULL AS serving
+                FROM committee_members m JOIN committees c ON c.id = m.committee_id
+                WHERE m.user_id = ? AND c.status <> 'draft' ORDER BY c.status = 'current' DESC, c.term DESC", [$person['id']]) : [];
+        $adviser = $person ? DB::value('SELECT title FROM advisers WHERE user_id = ? LIMIT 1', [$person['id']]) : null;
+
+        if ($person && $isAdmin) {
+            $level = 'admin';
+        } elseif ($person && $person['status'] === 'active' && $isMember) {
+            $level = $person['show_in_directory'] ? 'full' : 'hidden';
+        } elseif ($person && $person['status'] === 'active' && ($committee || $adviser !== null)) {
+            $level = 'public';
+        } else {
+            http_response_code($person ? 403 : 404);
+            $level = 'none';
+        }
+        View::render('directory/card', [
+            'person' => $level === 'none' ? null : $person, 'level' => $level, 'committee' => $committee,
+            'adviser' => $adviser, 'viewer' => $viewer, 'isSelf' => $person && $viewer && (int) $viewer['id'] === (int) $person['id'],
+        ], null);
     }
 }

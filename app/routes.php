@@ -32,6 +32,8 @@ $router->get('/news', [NewsController::class, 'index']);
 $router->get('/news/{slug}', [NewsController::class, 'show']);
 $router->get('/events', [EventController::class, 'index']);
 $router->get('/events/{slug}', [EventController::class, 'show']);
+// Profile popup card; the controller decides how much each visitor may see
+$router->get('/people/{id}/card', [DirectoryController::class, 'card']);
 
 // Donations: anyone, with or without an account
 $router->get('/donate', [PaymentController::class, 'donateForm']);

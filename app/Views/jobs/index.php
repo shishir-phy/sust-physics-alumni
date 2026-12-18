@@ -34,7 +34,7 @@ use App\Core\View;
                         <div>
                             <h3><?= e($j['title']) ?></h3>
                             <p class="small"><?= e($j['organization']) ?><?= $j['location'] ? ' · ' . e($j['location']) : '' ?></p>
-                            <p class="muted small">Posted <?= e(format_date($j['created_at'])) ?><?= $j['poster'] ? ' by ' . e($j['poster']) : '' ?></p>
+                            <p class="muted small">Posted <?= e(format_date($j['created_at'])) ?><?= $j['poster'] ? ' by ' . member_link($j['posted_by'], $j['poster']) : '' ?></p>
                         </div>
                         <div class="event-row-meta small">
                             <span class="badge"><?= e($j['job_type']) ?></span>
