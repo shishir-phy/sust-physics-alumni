@@ -12,7 +12,7 @@
                 <div>
                     <h3><a href="<?= url('/jobs/' . $j['id']) ?>"><?= e($j['title']) ?></a></h3>
                     <p class="small"><?= e($j['organization']) ?><?= $j['location'] ? ' · ' . e($j['location']) : '' ?> · <?= e($j['job_type']) ?><?= $j['deadline'] ? ' · apply by ' . e(format_date($j['deadline'])) : '' ?></p>
-                    <p class="muted small">Posted <?= e(format_date($j['created_at'])) ?> by <?= e($j['poster'] ?? 'unknown') ?></p>
+                    <p class="muted small">Posted <?= e(format_date($j['created_at'])) ?> by <?= $j['poster'] ? member_link($j['posted_by'], $j['poster']) : 'unknown' ?></p>
                 </div>
             </div>
             <?php if ($status === 'pending'): ?>

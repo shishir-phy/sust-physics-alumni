@@ -12,7 +12,7 @@
             <td><a href="<?= url('/news/' . $n['slug']) ?>"><?= e($n['title']) ?></a></td>
             <td><span class="badge <?= $n['status'] === 'published' ? 'badge-success' : 'badge-warning' ?>"><?= e(ucfirst($n['status'])) ?></span></td>
             <td class="small"><?= e(format_date($n['published_at'])) ?: '—' ?></td>
-            <td class="small"><?= e($n['author']) ?></td>
+            <td class="small"><?= member_link($n['author_id'], $n['author']) ?></td>
             <td class="nowrap">
                 <a class="btn btn-sm" href="<?= url('/admin/news/' . $n['id'] . '/edit') ?>">Edit</a>
                 <form method="post" action="<?= url('/admin/news/' . $n['id'] . '/delete') ?>" class="inline-form">

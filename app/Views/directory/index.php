@@ -60,7 +60,7 @@ use App\Core\View;
         <?php if ($people): ?>
             <div class="people-grid">
                 <?php foreach ($people as $m): ?>
-                    <a class="card person-card" href="<?= url('/directory/' . $m['id']) ?>">
+                    <a class="card person-card" href="<?= url('/directory/' . $m['id']) ?>" data-member="<?= (int) $m['id'] ?>">
                         <?php View::partial('avatar', ['photo' => $m['photo'], 'name' => $m['full_name'], 'size' => 'lg']); ?>
                         <h3><?= e($m['full_name']) ?></h3>
                         <p class="muted small">Session <?= e($m['session']) ?> · <?= e($m['degree']) ?></p>

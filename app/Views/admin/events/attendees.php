@@ -24,7 +24,7 @@ foreach ($rows as $r) {
     <tbody>
     <?php foreach ($rows as $r): [$cls, $txt] = $labels[$r['status']]; ?>
         <tr>
-            <td><strong><?= e($r['full_name']) ?></strong><br><span class="muted small"><?= e($r['email']) ?><?= $r['phone'] ? ' · ' . e($r['phone']) : '' ?></span></td>
+            <td><strong><?= member_link($r['user_id'], $r['full_name']) ?></strong><br><span class="muted small"><?= e($r['email']) ?><?= $r['phone'] ? ' · ' . e($r['phone']) : '' ?></span></td>
             <td><?= e($r['session']) ?></td>
             <td class="small"><?= $r['attendee_type'] === 'member' ? 'Member' : 'Non-member' ?></td>
             <td class="small"><?= (int) $r['adult_guests'] ?> adult<?= (int) $r['adult_guests'] === 1 ? '' : 's' ?>, <?= (int) $r['child_guests'] ?> child<?= (int) $r['child_guests'] === 1 ? '' : 'ren' ?> over 5<?= (int) $r['small_children'] ? ', ' . (int) $r['small_children'] . ' age 5 or under' : '' ?></td>

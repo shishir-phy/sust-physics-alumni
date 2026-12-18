@@ -11,7 +11,7 @@
     <tbody>
     <?php foreach ($rows as $r): ?>
         <tr>
-            <td><strong><?= e($r['name']) ?></strong></td>
+            <td><strong><?= member_link($r['user_id'], $r['name']) ?></strong></td>
             <td class="small"><?= e($r['title']) ?></td>
             <td class="small"><?= $r['user_id'] ? '<a href="' . url('/admin/members/' . $r['user_id']) . '">Alumni account</a>' : '<span class="muted">None</span>' ?></td>
             <td><?= (int) $r['sort_order'] ?></td>

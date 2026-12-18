@@ -452,3 +452,64 @@ document.addEventListener('DOMContentLoaded', () => {
     select.addEventListener('change', sync);
     sync();
 });
+
+// Profile popup: clicking a member's name (any link with data-member) opens their card in a floating window.
+// Ctrl/Cmd/middle-click still open the full page in a new tab. Without JavaScript the link just goes to the page.
+(function () {
+    let dlg = null;
+    let body = null;
+    const cache = new Map();
+    const build = () => {
+        dlg = document.createElement('dialog');
+        dlg.className = 'profile-pop';
+        dlg.setAttribute('aria-labelledby', 'profile-pop-title');
+        dlg.innerHTML = '<button type="button" class="profile-pop-close" aria-label="Close">&times;</button><div class="profile-pop-body"></div>';
+        body = dlg.querySelector('.profile-pop-body');
+        dlg.querySelector('.profile-pop-close').addEventListener('click', () => dlg.close());
+        // Click on the dimmed backdrop closes it.
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+        dlg.addEventListener('close', () => document.documentElement.classList.remove('profile-pop-open'));
+        document.body.appendChild(dlg);
+    };
+    const cardUrl = (a, id) => {
+        const href = a.getAttribute('href') || '';
+        const base = href.replace(/\/(directory|admin\/members)\/\d+[^]*$/, '');
+        return (base !== href ? base : '') + '/people/' + id + '/card';
+    };
+    const open = async (a, id) => {
+        if (!dlg) build();
+        body.innerHTML = '<p class="profile-pop-loading muted">Loading…</p>';
+        if (!dlg.open) {
+            if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+            document.documentElement.classList.add('profile-pop-open');
+        }
+        try {
+            let html = cache.get(id);
+            if (html === undefined) {
+                const res = await fetch(cardUrl(a, id), { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } });
+                html = await res.text();
+                if (res.ok) cache.set(id, html);
+                if (!/class="profile-card/.test(html)) throw new Error('bad response');
+            }
+            body.innerHTML = html;
+        } catch (e) {
+            body.innerHTML = '';
+            const p = document.createElement('p');
+            p.className = 'profile-pop-loading';
+            p.innerHTML = 'Couldn’t load this profile. <a></a>';
+            const link = p.querySelector('a');
+            link.href = a.href;
+            link.textContent = 'Open the page instead';
+            body.appendChild(p);
+        }
+        dlg.querySelector('.profile-pop-close').focus();
+    };
+    document.addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[data-member]');
+        if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const id = parseInt(a.dataset.member, 10);
+        if (!id) return;
+        e.preventDefault();
+        open(a, id);
+    });
+})();

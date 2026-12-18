@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const r = Math.min(30, 7 + Math.sqrt(p.count) * 4);
         const m = L.circleMarker([p.lat, p.lng], { radius: r, color: brand, weight: 2, fillColor: accent, fillOpacity: 0.85 }).addTo(map);
         m.bindTooltip(`${esc(p.label)}: ${p.count}`, { direction: 'top' });
-        const list = p.people.map((x) => `<li><a href="${esc(x.url)}">${esc(x.name)}</a> <span>${esc(x.session || '')}</span></li>`).join('');
+        const list = p.people.map((x) => `<li><a href="${esc(x.url)}" data-member="${Number(x.id) || ''}">${esc(x.name)}</a> <span>${esc(x.session || '')}</span></li>`).join('');
         const more = p.count > p.people.length ? `<p>and ${p.count - p.people.length} more</p>` : '';
         m.bindPopup(`<strong>${esc(p.label)}</strong><span class="map-count">${p.count} alum${p.count === 1 ? 'nus' : 'ni'}</span><ul class="map-people">${list}</ul>${more}`, { maxWidth: 260 });
         bounds.push([p.lat, p.lng]);

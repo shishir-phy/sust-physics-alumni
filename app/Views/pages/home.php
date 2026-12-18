@@ -145,7 +145,7 @@ $pos = fn (array $s) => sprintf('object-position:%s%% %s%%', $s['focus_x'], $s['
             <?php foreach ($committee as $c): ?>
                 <div class="card person-card">
                     <?php View::partial('avatar', ['photo' => $c['photo'], 'name' => $c['name'], 'size' => 'xl']); ?>
-                    <h3><?= e($c['name']) ?></h3>
+                    <h3><?= member_link($c['user_id'], $c['name']) ?></h3>
                     <p class="position"><?= e($c['position']) ?></p>
                     <p class="muted small"><?= $c['session'] ? 'Session ' . e($c['session']) . ' · ' : '' ?>Term <?= e($c['term']) ?></p>
                 </div>

@@ -22,7 +22,7 @@
             <?php foreach ($advisers as $a): ?>
                 <div class="card person-card">
                     <?php View::partial('avatar', ['photo' => $a['photo'] ?: $a['user_photo'], 'name' => $a['name'], 'size' => 'xl']); ?>
-                    <h3><?= e($a['name']) ?></h3>
+                    <h3><?= member_link($a['user_id'], $a['name']) ?></h3>
                     <?php if ($a['title']): ?><p class="muted small"><?= e($a['title']) ?></p><?php endif; ?>
                     <?php if ($a['email']): ?><p class="small"><a href="mailto:<?= e($a['email']) ?>"><?= e($a['email']) ?></a></p><?php endif; ?>
                     <?php if ($a['phone']): ?><p class="small"><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $a['phone'])) ?>"><?= e($a['phone']) ?></a></p><?php endif; ?>
