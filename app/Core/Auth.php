@@ -15,9 +15,15 @@ final class Auth
             $id = Session::get('user_id');
             if ($id) {
                 self::$user = DB::one('SELECT * FROM users WHERE id = ?', [$id]);
-                if (!self::$user || in_array(self::$user['status'], ['suspended', 'rejected'], true)) {
+                if (self::$user && Session::get('pw') === null) {
+                    Session::set('pw', self::fingerprint(self::$user)); // session from before this check existed
+                }
+                if (!self::$user || in_array(self::$user['status'], ['suspended', 'rejected'], true)
+                    || !hash_equals(self::fingerprint(self::$user), (string) Session::get('pw'))) {
+                    // Gone, blocked, or the password changed since this session logged in.
                     self::$user = null;
                     Session::forget('user_id');
+                    Session::forget('pw');
                 }
             }
         }
@@ -44,7 +50,24 @@ final class Auth
     {
         Session::regenerate();
         Session::set('user_id', (int) $user['id']);
+        $hash = $user['password_hash'] ?? DB::value('SELECT password_hash FROM users WHERE id = ?', [$user['id']]);
+        Session::set('pw', self::fingerprint(['password_hash' => $hash]));
         DB::update('users', ['last_login_at' => now()], 'id = :id', ['id' => $user['id']]);
+        self::$user = null;
+        self::$loaded = false;
+    }
+
+    /** Short value tied to the current password: changing the password ends every other session. */
+    private static function fingerprint(array $user): string
+    {
+        return substr(hash_hmac('sha256', (string) $user['password_hash'], 'spaa-session'), 0, 32);
+    }
+
+    /** Keep this browser logged in after its own password change (other sessions end). */
+    public static function refreshFingerprint(string $newHash): void
+    {
+        Session::regenerate();
+        Session::set('pw', self::fingerprint(['password_hash' => $newHash]));
         self::$user = null;
         self::$loaded = false;
     }
