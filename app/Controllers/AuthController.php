@@ -36,7 +36,7 @@ final class AuthController
             'session'         => 'required|max:20',
             'student_id'      => 'max:30',
             'degree'          => 'required|in:' . implode(',', self::DEGREES),
-            'graduation_year' => 'between:1995,' . $thisYear,
+            'graduation_year' => 'between:1990,' . $thisYear,
             'country'         => 'required|max:80',
             'city'            => 'max:80',
             'organization'    => 'max:150',

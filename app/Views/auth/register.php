@@ -55,7 +55,7 @@ $sel = fn (string $k, string $v) => (($old[$k] ?? '') === $v) ? ' selected' : ''
                         <?= field_error('degree') ?>
                     </label>
                     <label>Graduation year
-                        <input type="number" name="graduation_year" value="<?= old('graduation_year') ?>" min="1995" max="<?= date('Y') ?>">
+                        <input type="number" name="graduation_year" value="<?= old('graduation_year') ?>" min="1990" max="<?= date('Y') ?>">
                         <?= field_error('graduation_year') ?>
                     </label>
                     <label>Registration number

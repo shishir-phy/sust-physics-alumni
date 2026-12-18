@@ -67,7 +67,7 @@ $checked = fn (string $k) => ($old ? !empty($old[$k]) : (bool) $user[$k]) ? ' ch
                         </select>
                     </label>
                     <label>Graduation year
-                        <input type="number" name="graduation_year" value="<?= $val('graduation_year') ?>" min="1995" max="<?= date('Y') ?>">
+                        <input type="number" name="graduation_year" value="<?= $val('graduation_year') ?>" min="1990" max="<?= date('Y') ?>">
                         <?= field_error('graduation_year') ?>
                     </label>
                     <label>Registration number
