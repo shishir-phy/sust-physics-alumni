@@ -9,6 +9,7 @@ use App\Core\Mailer;
 use App\Core\MemberId;
 use App\Core\MemberIdException;
 use App\Core\Membership;
+use App\Core\MembershipNotice;
 use App\Core\Session;
 
 final class AdminController
@@ -26,6 +27,7 @@ final class AdminController
             'jobs'       => (int) DB::value("SELECT COUNT(*) FROM jobs WHERE status = 'pending'"),
             'events'     => (int) DB::value("SELECT COUNT(*) FROM events WHERE status = 'published' AND starts_at >= NOW()"),
             'no_id'      => MemberId::missingCount(),
+            'check_stale' => MembershipNotice::checkIsStale(),
         ];
         view('admin/dashboard', ['title' => 'Admin', 'stats' => $stats], 'layouts/admin');
     }
@@ -163,6 +165,7 @@ final class AdminController
         $type = (string) input('membership_type');
         $year = (int) input('paid_year');
         $newId = trim((string) input('member_id', ''));
+        $before = Membership::state($m);
 
         // Starting a membership (or General -> Life) gives a member ID: the one typed, or the next in the pattern.
         if (in_array($type, ['general', 'life'], true) && MemberId::needsNew($m, $type)) {
@@ -203,6 +206,10 @@ final class AdminController
             $msg .= ' Member ID: ' . $newId . '.';
         }
         error_log(sprintf('[membership] admin %d set user %d to %s %s', Auth::id(), $m['id'], $type, $year ?: ''));
+        $notify = input('notify_member') === '1';
+        if (MembershipNotice::afterChange((int) $m['id'], $before, $notify) !== null) {
+            $msg .= $notify ? ' We emailed ' . $m['full_name'] . ' about the change.' : ' No email was sent.';
+        }
         flash('success', $msg);
         redirect('/admin/members/' . $m['id']);
     }
