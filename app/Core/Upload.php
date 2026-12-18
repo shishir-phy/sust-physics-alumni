@@ -19,6 +19,7 @@ final class Upload
         if (!isset(self::IMAGE_TYPES[$mime])) {
             throw new \RuntimeException('Please upload a JPG, PNG or WebP image.');
         }
+        self::checkPixels(@getimagesize($file['tmp_name']));
         $src = match ($mime) {
             'image/jpeg' => @imagecreatefromjpeg($file['tmp_name']),
             'image/png'  => @imagecreatefrompng($file['tmp_name']),
@@ -40,7 +41,11 @@ final class Upload
     public static function imageFromString(string $bytes, string $folder, int $maxWidth = 1200): array
     {
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
-        if (!isset(self::IMAGE_TYPES[$mime]) || !($src = @imagecreatefromstring($bytes))) {
+        if (!isset(self::IMAGE_TYPES[$mime])) {
+            throw new \RuntimeException('Not a usable image.');
+        }
+        self::checkPixels(@getimagesizefromstring($bytes));
+        if (!($src = @imagecreatefromstring($bytes))) {
             throw new \RuntimeException('Not a usable image.');
         }
         return self::saveJpeg($src, $folder, $maxWidth);
@@ -180,6 +185,19 @@ final class Upload
             if (is_file($abs)) {
                 @unlink($abs);
             }
+        }
+    }
+
+    /** A small file can still decode to a huge picture and exhaust the server's memory. */
+    private const MAX_PIXELS = 40_000_000; // e.g. 8000 x 5000
+
+    private static function checkPixels(array|false $info): void
+    {
+        if (!$info || $info[0] < 1 || $info[1] < 1) {
+            throw new \RuntimeException('That image could not be read. Please try another file.');
+        }
+        if ($info[0] * $info[1] > self::MAX_PIXELS) {
+            throw new \RuntimeException('That image is too large in pixels. Please resize it (under 8000 x 5000) and try again.');
         }
     }
 

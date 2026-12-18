@@ -402,6 +402,7 @@ a.card:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0
 .form input:disabled { background: var(--bg-alt); color: var(--muted); }
 .form .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; margin-bottom: .6rem; }
 .form .check input { margin-top: .3rem; }
+.form .remember-note { margin: -.4rem 0 .9rem; }
 .field-error { color: var(--danger); font-size: .83rem; margin-top: .3rem; font-weight: 500; }
 .form-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
@@ -720,7 +721,7 @@ tr.muted td { color: var(--muted); }
 .comment-body p { margin: .1rem 0; font-size: .95rem; }
 .comment-bubble form { margin-left: .4rem; }
 .comment-form { display: flex; gap: .5rem; align-items: flex-end; }
-.comment-form textarea { flex: 1; border: 1px solid var(--line); border-radius: 18px; padding: .45rem .8rem; font: inherit; resize: none; min-height: 2.3rem; }
+.comment-form textarea { flex: 1; min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: 18px; padding: .45rem .8rem; font: inherit; resize: none; min-height: 2.3rem; }
 .notif-list { padding: .4rem; }
 .notif { display: flex; gap: .7rem; align-items: center; padding: .6rem .7rem; border-radius: 8px; color: inherit; }
 .notif:hover { background: var(--bg-alt); text-decoration: none; }

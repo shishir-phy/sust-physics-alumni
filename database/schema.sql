@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS users (
     organization       VARCHAR(150) NULL,
     designation        VARCHAR(150) NULL,
     profession         VARCHAR(80)  NULL,            -- Academia, Industry, Government, ...
+    registered_ip      VARCHAR(45)  NULL,            -- network the account was created from (sign-up limit)
     bio                TEXT NULL,
     photo              VARCHAR(255) NULL,
     linkedin_url       VARCHAR(255) NULL,
@@ -58,6 +59,7 @@ CREATE TABLE IF NOT EXISTS users (
     KEY idx_users_session (session),
     KEY idx_users_country (country),
     KEY idx_users_membership (membership_type, membership_paid_until),
+    KEY idx_users_registered_ip (registered_ip, created_at),
     UNIQUE KEY uq_users_member_id (member_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -78,6 +80,24 @@ CREATE TABLE IF NOT EXISTS login_attempts (
     ip            VARCHAR(45)  NOT NULL,
     attempted_at  DATETIME NOT NULL,
     KEY idx_attempts (email, ip, attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- "Keep me logged in" tokens (hashed), one per device.
+CREATE TABLE IF NOT EXISTS remember_tokens (
+    id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id        INT UNSIGNED NOT NULL,
+    selector       CHAR(24) NOT NULL,          -- public part of the cookie, used to find the row
+    validator_hash CHAR(64) NOT NULL,          -- SHA-256 of the secret part
+    prev_hash      CHAR(64) NULL,              -- previous secret, accepted briefly after it was replaced
+    rotated_at     DATETIME NULL,
+    user_agent     VARCHAR(255) NULL,
+    created_at     DATETIME NOT NULL,
+    last_used_at   DATETIME NULL,
+    expires_at     DATETIME NOT NULL,
+    UNIQUE KEY uq_remember_selector (selector),
+    KEY idx_remember_user (user_id),
+    KEY idx_remember_expires (expires_at),
+    CONSTRAINT fk_remember_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------

@@ -15,9 +15,15 @@ final class Auth
             $id = Session::get('user_id');
             if ($id) {
                 self::$user = DB::one('SELECT * FROM users WHERE id = ?', [$id]);
-                if (!self::$user || in_array(self::$user['status'], ['suspended', 'rejected'], true)) {
+                if (self::$user && Session::get('pw') === null) {
+                    Session::set('pw', self::fingerprint(self::$user)); // session from before this check existed
+                }
+                if (!self::$user || in_array(self::$user['status'], ['suspended', 'rejected'], true)
+                    || !hash_equals(self::fingerprint(self::$user), (string) Session::get('pw'))) {
+                    // Gone, blocked, or the password changed since this session logged in.
                     self::$user = null;
                     Session::forget('user_id');
+                    Session::forget('pw');
                 }
             }
         }
@@ -40,17 +46,64 @@ final class Auth
         return $u !== null && in_array($u['role'], $roles, true);
     }
 
-    public static function login(array $user): void
+    /** Start a session from a "Keep me logged in" cookie when the browser has no login yet. */
+    public static function restoreFromCookie(): void
+    {
+        if (Session::get('user_id') || empty($_COOKIE[Remember::COOKIE])) {
+            return;
+        }
+        try {
+            $user = Remember::userFromCookie();
+        } catch (\Throwable $e) {
+            // e.g. migration 012 not run yet: carry on logged out rather than break every page.
+            error_log('Remember-me restore failed: ' . $e->getMessage());
+            return;
+        }
+        if ($user !== null) {
+            self::login($user);
+        }
+    }
+
+    public static function login(array $user, bool $remember = false): void
     {
         Session::regenerate();
         Session::set('user_id', (int) $user['id']);
+        $hash = $user['password_hash'] ?? DB::value('SELECT password_hash FROM users WHERE id = ?', [$user['id']]);
+        Session::set('pw', self::fingerprint(['password_hash' => $hash]));
         DB::update('users', ['last_login_at' => now()], 'id = :id', ['id' => $user['id']]);
+        if ($remember) {
+            try {
+                Remember::issue((int) $user['id']);
+            } catch (\Throwable $e) {
+                error_log('Remember-me issue failed: ' . $e->getMessage());
+            }
+        }
+        self::$user = null;
+        self::$loaded = false;
+    }
+
+    /** Short value tied to the current password: changing the password ends every other session. */
+    private static function fingerprint(array $user): string
+    {
+        return substr(hash_hmac('sha256', (string) $user['password_hash'], 'spaa-session'), 0, 32);
+    }
+
+    /** Keep this browser logged in after its own password change (other sessions end). */
+    public static function refreshFingerprint(string $newHash): void
+    {
+        Session::regenerate();
+        Session::set('pw', self::fingerprint(['password_hash' => $newHash]));
         self::$user = null;
         self::$loaded = false;
     }
 
     public static function logout(): void
     {
+        try {
+            Remember::forgetCurrent();
+        } catch (\Throwable $e) {
+            error_log('Remember-me forget failed: ' . $e->getMessage());
+        }
         Session::destroy();
         Session::start();
         self::$user = null;
