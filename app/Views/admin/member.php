@@ -92,6 +92,7 @@ $mstate = Membership::state($m);
                     <input type="text" name="member_id" maxlength="20" placeholder="e.g. LM-2024-0001" class="mono" style="max-width:14rem">
                 </label>
                 <?php endif; ?>
+                <label class="check small"><input type="checkbox" name="notify_member" value="1" checked> Email the member if this changes their status</label>
                 <button class="btn btn-sm" type="submit">Save subscription</button>
             </form>
         </div>

@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS users (
     membership_type       ENUM('none','general','life') NOT NULL DEFAULT 'none',
     membership_paid_until DATE NULL COMMENT '31 Dec of the last paid year (General only)',
     membership_since      DATE NULL,
+    membership_notified_state VARCHAR(16) NULL COMMENT 'Status last emailed to the member (see 013)',
     member_id             VARCHAR(20) NULL COMMENT 'LM-YYYY-NNNN / GM-YYYY-NNNN, see member_ids',
     approved_by        INT UNSIGNED NULL,
     approved_at        DATETIME NULL,

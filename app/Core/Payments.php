@@ -98,6 +98,7 @@ final class Payments
         $extra = [];
         try {
             $u = $p['user_id'] ? DB::one('SELECT * FROM users WHERE id = ? FOR UPDATE', [$p['user_id']]) : null;
+            $stateBefore = $u ? Membership::state($u) : null;
             switch ($p['purpose']) {
                 case 'annual_fee':
                     if ($u) {
@@ -137,6 +138,10 @@ final class Payments
         $pdo->commit();
 
         $p = self::find($id);
+        // The payment email also tells the member about a status change (no second email).
+        $p['status_change'] = ($stateBefore !== null && $p['user_id'])
+            ? MembershipNotice::afterChange((int) $p['user_id'], $stateBefore, false)
+            : null;
         self::notifyPayer($p, 'payment_approved', 'Payment received: ' . self::describe($p));
         return $p;
     }

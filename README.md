@@ -56,6 +56,7 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 - `009_small_children.sql`: free "children 5 or under" count on event registrations (run after 008).
 - `010_committees.sql`: executive committees with terms (current, past, being prepared), an editable list of posts and mid-term changes. Existing committee entries are moved over.
 - `011_advisers.sql`: advisers as their own standing list, separate from committees.
+- `013_membership_emails.sql`: remembers which subscription status each member was last emailed about. Then set up the hourly cron job (see **Membership emails** below).
 
 After step 3, also make `storage/receipts/` writable (permissions 755, owned by your cPanel user).
 
@@ -81,6 +82,12 @@ After step 3, also make `storage/receipts/` writable (permissions 755, owned by 
 Rules: the General year runs January to December. Members keep access until **31 January** after their paid year (grace period). Payments from **1 November** count toward the next year. Members can pay several years ahead. Fees and these dates are editable in **Admin → Settings**. Nothing needs to run on 1 January: access is checked against the paid-until date on every request.
 
 Admins can still set a member's subscription by hand on the member's page (e.g. for cash paid at an event).
+
+**Membership emails**: members get an email whenever their subscription status changes (Non-member, General, renewal due, Expired, Life):
+
+- when an admin changes it on the member's page (there is an "Email the member" box, ticked by default);
+- when an admin approves a membership payment (the "Payment received" email says the new status; no second email);
+- when time changes it: on 1 January a General member whose year has ended is told renewal is due and how long access lasts, and after the grace period they are told it has expired. This needs a cron job. In **cPanel → Cron Jobs**, choose "Once Per Hour" and enter `php /home/CPANELUSER/public_html/bin/membership-emails.php >/dev/null 2>&1` (the admin dashboard shows the exact path until the job has run). Each change is emailed once; at most 100 emails go per run, the rest on the next run. The first run only records everyone's status. `--dry-run` lists who would be emailed.
 
 **Directory**: lists every approved alumnus who hasn't opted out (non-members and expired included), but only General/Life members, EC and admins can open it. Email and phone show only if the member allows it in their profile.
 
