@@ -16,10 +16,11 @@
                 <?php if ($job['deadline']): ?><dt>Apply by</dt><dd><?= e(format_date($job['deadline'], 'l, j F Y')) ?></dd><?php endif; ?>
                 <?php if ($job['apply_url']): ?><dt>Apply</dt><dd><a href="<?= e($job['apply_url']) ?>" rel="noopener nofollow" target="_blank">Application page</a></dd><?php endif; ?>
                 <?php if ($job['apply_email']): ?><dt>Email</dt><dd><a href="mailto:<?= e($job['apply_email']) ?>"><?= e($job['apply_email']) ?></a></dd><?php endif; ?>
-                <?php if ($job['poster']): ?><dt>Shared by</dt><dd><?= e($job['poster']) ?><?= $job['poster_session'] ? ' (' . e($job['poster_session']) . ')' : '' ?></dd><?php endif; ?>
+                <?php if ($job['poster']): ?><dt>Shared by</dt><dd><?= member_link($job['posted_by'], $job['poster']) ?><?= $job['poster_session'] ? ' (' . e($job['poster_session']) . ')' : '' ?></dd><?php endif; ?>
             </dl>
         </div>
         <div class="prose"><?= format_text($job['description']) ?></div>
+        <?php App\Core\View::partial('attachments', ['items' => $attachments ?? []]); ?>
         <?php if ((int) $job['posted_by'] === App\Core\Auth::id() || can_manage()): ?>
             <hr>
             <div class="btn-row">

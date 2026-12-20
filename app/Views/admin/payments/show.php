@@ -59,7 +59,7 @@ if ($member && $pay['status'] === 'pending') {
         <div class="card">
             <h3>Payer</h3>
             <?php if ($member): ?>
-                <p><a href="<?= url('/admin/members/' . $member['id']) ?>"><strong><?= e($member['full_name']) ?></strong></a><br>
+                <p><strong><?= member_link($member['id'], $member['full_name']) ?></strong><br>
                 <span class="small"><?= e($member['email']) ?> · session <?= e($member['session']) ?></span><br>
                 <span class="small">Member ID: <?= $member['member_id'] ? '<strong class="mono">' . e($member['member_id']) . '</strong>' : 'none yet' ?></span><br>
                 <span class="small">Membership now: <?= e(Membership::label($member)) ?><?= $member['membership_paid_until'] ? ', paid until ' . e(format_date($member['membership_paid_until'])) : '' ?></span></p>

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Attachments;
 use App\Core\Auth;
 use App\Core\DB;
 use App\Core\Membership;
@@ -51,6 +52,7 @@ final class EventController
             'event'        => $event,
             'images'       => self::images((int) $event['id']),
             'photos'       => self::photos((int) $event['id']),
+            'attachments'  => Attachments::for('event', (int) $event['id']),
             'isPast'       => strtotime((string) ($event['ends_at'] ?? $event['starts_at'])) < time(),
             'taken'        => $taken,
             'mine'         => $mine,
@@ -213,7 +215,7 @@ final class EventController
     public function edit(string $id): void
     {
         $event = DB::one('SELECT * FROM events WHERE id = ?', [(int) $id]) ?? abort(404);
-        view('admin/events/form', ['title' => 'Edit event', 'event' => $event, 'images' => self::images((int) $event['id']), 'photos' => self::photos((int) $event['id'])], 'layouts/admin');
+        view('admin/events/form', ['title' => 'Edit event', 'event' => $event, 'images' => self::images((int) $event['id']), 'photos' => self::photos((int) $event['id']), 'attachments' => Attachments::for('event', (int) $event['id'])], 'layouts/admin');
     }
 
     public function store(): void
@@ -236,6 +238,7 @@ final class EventController
         foreach (array_merge(self::images((int) $event['id']), self::photos((int) $event['id'])) as $img) {
             Upload::delete($img['path']);
         }
+        Attachments::deleteAll('event', (int) $event['id']);
         DB::query('DELETE FROM events WHERE id = ?', [$event['id']]);
         flash('success', 'Event deleted.');
         redirect('/admin/events');
@@ -355,6 +358,16 @@ final class EventController
             }
         }
 
+        // PDF attachments (programme, circular, registration form...).
+        $removePdfIds = (array) ($data['delete_attachment'] ?? []);
+        $pdfs = [];
+        if (!$v->fails()) {
+            [$pdfs, $pdfErrors] = Attachments::fromRequest('attachments', Attachments::keptCount('event', $existing ? (int) $existing['id'] : null, $removePdfIds));
+            if ($pdfErrors) {
+                $v->addError('attachments', implode(' ', $pdfErrors));
+            }
+        }
+
         if ($v->fails()) {
             foreach ($newPhotos as $p) {
                 Upload::delete($p);
@@ -396,6 +409,8 @@ final class EventController
 
         $this->saveImages($eventId, $existingImages, $data, $newPaths);
         $this->savePhotos($eventId, $existingPhotos, $data, $newPhotos);
+        Attachments::removeTicked('event', $eventId, $removePdfIds);
+        Attachments::attach('event', $eventId, $pdfs, Auth::id());
         flash('success', 'Event saved.' . ($newPaths ? ' Adjust the visible area of the new banner' . (count($newPaths) > 1 ? 's' : '') . ' below if needed.' : ''));
         redirect($newPaths ? '/admin/events/' . $eventId . '/edit#banners' : '/admin/events');
     }

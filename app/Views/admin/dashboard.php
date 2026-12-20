@@ -10,6 +10,13 @@
         </form>
     </div>
 <?php endif; ?>
+<?php if ($isAdmin && $stats['check_stale']): ?>
+    <div class="alert alert-info">
+        <strong>Membership emails are not running yet.</strong> Members are emailed when an admin changes their subscription or approves a membership payment. To also email them when their year ends (renewal due) and when it expires, add this in cPanel &gt; Cron Jobs, set to “Once Per Hour”:
+        <code class="mono" style="display:block;margin-top:.4rem;word-break:break-all"><?= e('php ' . BASE_PATH . '/bin/membership-emails.php >/dev/null 2>&1') ?></code>
+        <span class="small muted">This note disappears once the check has run.</span>
+    </div>
+<?php endif; ?>
 <div class="stat-tiles">
     <?php if ($isAdmin): ?>
     <a class="tile<?= $stats['pending'] ? ' tile-attention' : '' ?>" href="<?= url('/admin/members?status=pending') ?>">

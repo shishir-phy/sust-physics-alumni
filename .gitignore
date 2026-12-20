@@ -7,3 +7,7 @@
 .DS_Store
 /storage/receipts/*
 !/storage/receipts/.gitkeep
+/storage/sessions/*
+!/storage/sessions/.gitkeep
+/storage/attachments/*
+!/storage/attachments/.gitkeep

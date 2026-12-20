@@ -98,6 +98,7 @@ final class Payments
         $extra = [];
         try {
             $u = $p['user_id'] ? DB::one('SELECT * FROM users WHERE id = ? FOR UPDATE', [$p['user_id']]) : null;
+            $stateBefore = $u ? Membership::state($u) : null;
             switch ($p['purpose']) {
                 case 'annual_fee':
                     if ($u) {
@@ -137,6 +138,10 @@ final class Payments
         $pdo->commit();
 
         $p = self::find($id);
+        // The payment email also tells the member about a status change (no second email).
+        $p['status_change'] = ($stateBefore !== null && $p['user_id'])
+            ? MembershipNotice::afterChange((int) $p['user_id'], $stateBefore, false)
+            : null;
         self::notifyPayer($p, 'payment_approved', 'Payment received: ' . self::describe($p));
         return $p;
     }
@@ -145,12 +150,13 @@ final class Payments
     public static function reject(int $id, int $adminId, ?string $note): array
     {
         $p = DB::one('SELECT * FROM payments WHERE id = ?', [$id]);
-        if (!$p || $p['status'] !== 'pending') {
+        // Only a still-pending payment changes, so two admins can't review it at once.
+        $changed = $p ? DB::update('payments', [
+            'status' => 'rejected', 'reviewed_by' => $adminId, 'reviewed_at' => now(), 'admin_note' => $note,
+        ], "id = :id AND status = 'pending'", ['id' => $id]) : 0;
+        if (!$changed) {
             throw new \RuntimeException('This payment has already been reviewed.');
         }
-        DB::update('payments', [
-            'status' => 'rejected', 'reviewed_by' => $adminId, 'reviewed_at' => now(), 'admin_note' => $note,
-        ], 'id = :id', ['id' => $id]);
         if ($p['purpose'] === 'event' && $p['reference_id']) {
             DB::query(
                 "UPDATE event_registrations SET status = 'awaiting_payment', updated_at = NOW() WHERE id = ? AND status = 'payment_submitted'",

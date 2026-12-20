@@ -77,6 +77,12 @@ $action = $event['id'] ? url('/admin/events/' . $event['id']) : url('/admin/even
         </div>
     </fieldset>
 
+    <fieldset id="attachments">
+        <legend>PDF attachments</legend>
+        <p class="muted small">Programme, circular, registration form and similar documents. Shown as download links under the event details.</p>
+        <?php View::partial('attachments-edit', ['items' => $attachments ?? []]); ?>
+    </fieldset>
+
     <fieldset id="after">
         <legend>After the event</legend>
         <p class="muted small">For past events: a short write-up and photos, shown on the event page under "How it went". You can also add an event that already happened, for the record: give it a past date and registration stays closed.</p>

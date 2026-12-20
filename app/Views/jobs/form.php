@@ -10,7 +10,7 @@ $action = $job['id'] ? url('/jobs/' . $job['id']) : url('/jobs');
 </div></section>
 <section class="section">
     <div class="container narrow">
-        <form method="post" action="<?= $action ?>" class="card form">
+        <form method="post" action="<?= $action ?>" class="card form" enctype="multipart/form-data">
             <?= csrf_field() ?>
             <div class="grid-2">
                 <label>Job title *
@@ -49,6 +49,7 @@ $action = $job['id'] ? url('/jobs/' . $job['id']) : url('/jobs');
                     <?= field_error('deadline') ?>
                 </label>
             </div>
+            <?php App\Core\View::partial('attachments-edit', ['items' => $attachments ?? []]); ?>
             <div class="form-actions"><button class="btn btn-accent" type="submit"><?= $job['id'] ? 'Save changes' : 'Submit' ?></button><a href="<?= url('/jobs/mine') ?>">Cancel</a></div>
         </form>
     </div>

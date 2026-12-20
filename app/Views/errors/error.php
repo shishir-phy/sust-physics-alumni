@@ -1,7 +1,7 @@
 <?php
 $headings = [
     400 => 'Bad request', 403 => 'You don’t have access to this page', 404 => 'Page not found',
-    405 => 'Not allowed', 419 => 'Session expired', 500 => 'Something went wrong',
+    405 => 'Not allowed', 413 => 'Too large', 419 => 'Session expired', 500 => 'Something went wrong',
 ];
 ?>
 <section class="container narrow error-page">

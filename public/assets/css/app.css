@@ -402,6 +402,7 @@ a.card:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0
 .form input:disabled { background: var(--bg-alt); color: var(--muted); }
 .form .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; margin-bottom: .6rem; }
 .form .check input { margin-top: .3rem; }
+.form .remember-note { margin: -.4rem 0 .9rem; }
 .field-error { color: var(--danger); font-size: .83rem; margin-top: .3rem; font-weight: 500; }
 .form-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
@@ -720,7 +721,7 @@ tr.muted td { color: var(--muted); }
 .comment-body p { margin: .1rem 0; font-size: .95rem; }
 .comment-bubble form { margin-left: .4rem; }
 .comment-form { display: flex; gap: .5rem; align-items: flex-end; }
-.comment-form textarea { flex: 1; border: 1px solid var(--line); border-radius: 18px; padding: .45rem .8rem; font: inherit; resize: none; min-height: 2.3rem; }
+.comment-form textarea { flex: 1; min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: 18px; padding: .45rem .8rem; font: inherit; resize: none; min-height: 2.3rem; }
 .notif-list { padding: .4rem; }
 .notif { display: flex; gap: .7rem; align-items: center; padding: .6rem .7rem; border-radius: 8px; color: inherit; }
 .notif:hover { background: var(--bg-alt); text-decoration: none; }
@@ -1301,3 +1302,68 @@ main :is(.error-page, .empty, .center, .about-values, .text-center) p:not(#_), m
 .section-advisers { padding-top: 0; }
 .no-account-fields { border-top: 1px dashed var(--line-strong); margin-top: .75rem; padding-top: .75rem; }
 .form .input-narrow { max-width: 10rem; }
+
+/* ---- Profile popup (click a member's name) ---- */
+a.member-link { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
+a.member-link:hover, a.member-link:focus-visible { color: var(--primary); border-bottom-style: solid; }
+.person-card h3 a.member-link { border-bottom-color: transparent; }
+.person-card h3 a.member-link:hover { border-bottom-color: currentColor; }
+.post-author.member-link, .comment-author.member-link { border-bottom: 0; color: var(--heading); }
+.post-author.member-link:hover, .comment-author.member-link:hover { text-decoration: underline; }
+html.profile-pop-open { overflow: hidden; }
+.profile-pop {
+    width: min(440px, calc(100vw - 2rem)); max-height: min(85vh, 640px); padding: 0; border: 0;
+    border-radius: var(--radius); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg);
+    overflow: auto; overscroll-behavior: contain;
+}
+.profile-pop[open] { animation: profile-pop-in .16s ease-out; }
+.profile-pop::backdrop { background: rgb(10 20 15 / .45); backdrop-filter: blur(2px); }
+@keyframes profile-pop-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.profile-pop-close {
+    position: sticky; top: .5rem; float: right; margin: .5rem .5rem 0 0; z-index: 1;
+    width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--surface-2); color: var(--ink); font-size: 1.5rem; line-height: 1;
+}
+.profile-pop-close:hover { background: var(--line); }
+.profile-pop-body { padding: 1.4rem 1.4rem 1.2rem; }
+.profile-pop-loading { margin: .5rem 0; }
+.profile-card-head { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; padding-right: 2rem; }
+.profile-card-head h2 { font-size: 1.3rem; margin: 0 0 .15rem; line-height: 1.25; }
+.profile-card-head p { margin: 0; }
+.profile-card-badges { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .4rem !important; }
+.profile-card-badges:empty { display: none; }
+.profile-card-details { grid-template-columns: 6.5rem 1fr; font-size: .95rem; }
+.profile-card-details dd { overflow-wrap: anywhere; }
+.profile-card-details + p { margin-top: .9rem; }
+.profile-card-bio { margin-top: .9rem; font-size: .93rem; text-align: left; }
+.profile-card-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+.profile-card-actions:empty { display: none; }
+.profile-card-empty { padding-right: 2rem; }
+@media (max-width: 520px) {
+    /* Phones: slides up from the bottom like a sheet. */
+    .profile-pop { width: 100vw; max-width: 100vw; max-height: 85vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+    .profile-pop[open] { animation-name: profile-sheet-in; }
+    .profile-card-details { grid-template-columns: 1fr; }
+    @keyframes profile-sheet-in { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+}
+
+/* ---- PDF attachments (news, events, jobs, Community feed) ---- */
+.attachments { margin: 1.5rem 0; }
+.attachments-title { font-size: 1.05rem; margin: 0 0 .6rem; }
+.attachment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+main .attachment-list li { text-align: left; }
+.attachment { display: flex; align-items: center; gap: .5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: .2rem .4rem .2rem .2rem; }
+.attachment-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: .7rem; padding: .5rem .6rem; color: var(--ink); text-decoration: none; border-radius: calc(var(--radius) - 2px); }
+.attachment-open:hover { background: var(--bg-alt); }
+.attachment-icon { flex: none; color: var(--danger); }
+.attachment-text { min-width: 0; display: flex; flex-direction: column; }
+.attachment-name { font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
+.attachment-meta { font-size: .82rem; color: var(--muted); }
+.attachment-download { flex: none; display: inline-flex; padding: .5rem; border-radius: 8px; color: var(--muted); }
+.attachment-download:hover { background: var(--bg-alt); color: var(--accent); }
+.attachment .check { margin: 0 .4rem 0 0; white-space: nowrap; }
+.attachments-compact { margin: .75rem 0; }
+.attachments-edit { margin: .5rem 0 1rem; }
+.attachments-edit .attachment-list { margin-bottom: .75rem; }
+.composer-files { list-style: none; margin: .6rem 0 0; padding: 0; font-size: .9rem; color: var(--muted); }
+.composer-files li { padding: .15rem 0; overflow-wrap: anywhere; }

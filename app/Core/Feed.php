@@ -8,6 +8,7 @@ final class Feed
 {
     public const MAX_IMAGES = 4;
     public const MAX_POLL_OPTIONS = 10;
+    public const MAX_PDFS = 3;
     public const PREVIEW_COMMENTS = 3;
 
     public static function canModerate(?array $u): bool
@@ -49,6 +50,7 @@ final class Feed
         foreach (DB::all("SELECT * FROM feed_images WHERE post_id IN ($in) ORDER BY sort_order, id") as $img) {
             $images[$img['post_id']][] = $img;
         }
+        $attachments = Attachments::forMany('post', $ids);
         $liked = array_flip(array_map('intval', array_column(DB::all("SELECT post_id FROM feed_likes WHERE user_id = ? AND post_id IN ($in)", [$uid]), 'post_id')));
         $reported = array_flip(array_map('intval', array_column(DB::all("SELECT post_id FROM feed_reports WHERE user_id = ? AND post_id IN ($in)", [$uid]), 'post_id')));
 
@@ -82,6 +84,7 @@ final class Feed
             $id = (int) $p['id'];
             $p['images'] = $images[$id] ?? [];
             $p['poll'] = $polls[$id] ?? null;
+            $p['attachments'] = $attachments[$id] ?? [];
             $p['liked'] = isset($liked[$id]);
             $p['reported'] = isset($reported[$id]);
             $p['comments'] = $comments[$id];
@@ -118,6 +121,7 @@ final class Feed
             Upload::delete($img['path']);
         }
         Upload::delete($post['link_image'] ?? null);
+        Attachments::deleteAll('post', (int) $post['id']);
         DB::query('DELETE FROM feed_posts WHERE id = ?', [$post['id']]);
     }
 

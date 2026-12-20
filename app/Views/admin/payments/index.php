@@ -37,7 +37,7 @@ $badge = ['pending' => 'badge-warning', 'approved' => 'badge-success', 'rejected
     <?php foreach ($rows as $r): ?>
         <tr>
             <td class="small"><?= e(format_date($r['created_at'], 'j M Y')) ?><br><span class="muted">paid <?= e(format_date($r['transfer_date'])) ?></span></td>
-            <td><strong><?= e($r['user_name'] ?: $r['sender_name']) ?></strong><br><span class="muted small"><?= e($r['user_email'] ?: ($r['payer_email'] ? $r['payer_email'] . ' (no account)' : '')) ?></span></td>
+            <td><strong><?= $r['user_name'] ? member_link($r['user_id'], $r['user_name']) : e($r['sender_name']) ?></strong><br><span class="muted small"><?= e($r['user_email'] ?: ($r['payer_email'] ? $r['payer_email'] . ' (no account)' : '')) ?></span></td>
             <td class="small"><?= e(Payments::describe($r)) ?></td>
             <td><strong><?= e(money($r['amount'])) ?></strong></td>
             <td class="small"><span class="mono"><?= e($r['transaction_ref']) ?></span><br><span class="muted"><?= e(trim(($r['sender_bank'] ?? '') . ' → ' . ($r['to_bank'] ?? ''), ' →')) ?></span></td>

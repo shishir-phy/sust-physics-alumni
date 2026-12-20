@@ -37,9 +37,14 @@ return [
         'max_login_attempts' => 5,
         // Set to true once the site runs on HTTPS.
         'secure_cookies'     => true,
+        // "Keep me logged in" lasts this many days after the last visit.
+        'remember_days'      => 60,
+        // Without it, a login ends after this many hours of inactivity (or when the browser closes).
+        'session_hours'      => 24,
     ],
 
     'uploads' => [
-        'max_bytes' => 3 * 1024 * 1024, // 3 MB
+        'max_bytes' => 3 * 1024 * 1024, // 3 MB (images)
+        'pdf_max_bytes' => 10 * 1024 * 1024, // 10 MB (PDF attachments)
     ],
 ];

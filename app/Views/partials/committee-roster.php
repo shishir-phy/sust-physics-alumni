@@ -10,7 +10,7 @@ $card = function (array $m) {
     ?>
     <div class="card person-card">
         <?php View::partial('avatar', ['photo' => Committee::photo($m), 'name' => $m['name'], 'size' => 'xl']); ?>
-        <h3><?= e($m['name']) ?></h3>
+        <h3><?= member_link($m['user_id'], $m['name']) ?></h3>
         <p class="position"><?= e($m['position']) ?></p>
         <?php if ($ct['session']): ?><p class="muted small">Session <?= e($ct['session']) ?></p><?php endif; ?>
         <?php if ($m['designation'] || $m['organization']): ?>
@@ -37,7 +37,7 @@ $card = function (array $m) {
         <h2 class="committee-group-title">Changes during the term</h2>
         <ul>
             <?php foreach ($left as $m): ?>
-                <li><strong><?= e($m['name']) ?></strong>, <?= e($m['position']) ?>, served <?= $m['served_from'] ? 'from ' . e(format_date($m['served_from'])) . ' ' : '' ?>until <?= e(format_date($m['served_until'])) ?><?= $m['left_note'] ? ' (' . e($m['left_note']) . ')' : '' ?>.</li>
+                <li><strong><?= member_link($m['user_id'], $m['name']) ?></strong>, <?= e($m['position']) ?>, served <?= $m['served_from'] ? 'from ' . e(format_date($m['served_from'])) . ' ' : '' ?>until <?= e(format_date($m['served_until'])) ?><?= $m['left_note'] ? ' (' . e($m['left_note']) . ')' : '' ?>.</li>
             <?php endforeach; ?>
         </ul>
     </div>

@@ -12,7 +12,7 @@ $full = $full ?? false;
     <header class="post-head">
         <?php View::partial('avatar', ['photo' => $post['photo'], 'name' => $post['full_name'], 'size' => 'sm']); ?>
         <div class="post-meta">
-            <a href="<?= url('/directory/' . $post['user_id']) ?>" class="post-author"><?= e($post['full_name']) ?></a>
+            <?= member_link($post['user_id'], $post['full_name'], 'post-author') ?>
             <span class="muted small">Session <?= e($post['session']) ?> · <a href="<?= url('/feed/' . $post['id']) ?>" class="muted" title="<?= e(format_date($post['created_at'], 'j M Y, g:i a')) ?>"><?= e(time_ago($post['created_at'])) ?></a></span>
         </div>
         <?php if ($post['status'] === 'hidden'): ?><span class="badge badge-warning">Hidden</span><?php endif; ?>
@@ -57,6 +57,8 @@ $full = $full ?? false;
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
+
+    <?php View::partial('attachments', ['items' => $post['attachments'] ?? [], 'compact' => true]); ?>
 
     <?php if ($post['link_url'] && !$imgs && ($post['link_title'] || $post['link_description'])): ?>
         <a class="link-card" href="<?= e($post['link_url']) ?>" target="_blank" rel="noopener nofollow ugc">
@@ -122,7 +124,7 @@ $full = $full ?? false;
             <div class="comment" id="comment-<?= (int) $c['id'] ?>">
                 <?php View::partial('avatar', ['photo' => $c['photo'], 'name' => $c['full_name'], 'size' => 'xs']); ?>
                 <div class="comment-bubble">
-                    <a href="<?= url('/directory/' . $c['user_id']) ?>" class="comment-author"><?= e($c['full_name']) ?></a>
+                    <?= member_link($c['user_id'], $c['full_name'], 'comment-author') ?>
                     <div class="comment-body"><?= format_text($c['body']) ?></div>
                     <span class="muted small"><?= e(time_ago($c['created_at'])) ?></span>
                     <?php if ((int) $c['user_id'] === (int) $user['id'] || $isMod): ?>
