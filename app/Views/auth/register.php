@@ -13,6 +13,7 @@ $sel = fn (string $k, string $v) => (($old[$k] ?? '') === $v) ? ' selected' : ''
     <div class="container narrow">
         <form method="post" action="<?= url('/register') ?>" class="card form" novalidate>
             <?= csrf_field() ?>
+            <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
             <fieldset>
                 <legend>Account</legend>

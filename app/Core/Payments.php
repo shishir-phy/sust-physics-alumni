@@ -145,12 +145,13 @@ final class Payments
     public static function reject(int $id, int $adminId, ?string $note): array
     {
         $p = DB::one('SELECT * FROM payments WHERE id = ?', [$id]);
-        if (!$p || $p['status'] !== 'pending') {
+        // Only a still-pending payment changes, so two admins can't review it at once.
+        $changed = $p ? DB::update('payments', [
+            'status' => 'rejected', 'reviewed_by' => $adminId, 'reviewed_at' => now(), 'admin_note' => $note,
+        ], "id = :id AND status = 'pending'", ['id' => $id]) : 0;
+        if (!$changed) {
             throw new \RuntimeException('This payment has already been reviewed.');
         }
-        DB::update('payments', [
-            'status' => 'rejected', 'reviewed_by' => $adminId, 'reviewed_at' => now(), 'admin_note' => $note,
-        ], 'id = :id', ['id' => $id]);
         if ($p['purpose'] === 'event' && $p['reference_id']) {
             DB::query(
                 "UPDATE event_registrations SET status = 'awaiting_payment', updated_at = NOW() WHERE id = ? AND status = 'payment_submitted'",
