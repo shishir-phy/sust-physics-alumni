@@ -10,14 +10,21 @@ final class Session
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
-        $secure = (bool) config('security.secure_cookies', true)
-            && (($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off'
-                || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        // Keep our own session files. Shared hosts often clean the common session folder
+        // after about 24 minutes, which logged members out while they were still reading.
+        $dir = BASE_PATH . '/storage/sessions';
+        if ((is_dir($dir) || @mkdir($dir, 0700, true)) && is_writable($dir)) {
+            session_save_path($dir);
+            ini_set('session.gc_probability', '1');
+            ini_set('session.gc_divisor', '100');
+        }
+        ini_set('session.gc_maxlifetime', (string) (self::idleHours() * 3600));
+
         session_name('spa_session');
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => '/',
-            'secure'   => $secure,
+            'secure'   => self::secure(),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
@@ -30,6 +37,20 @@ final class Session
         $_SESSION['_old'] = $_SESSION['_old_next'] ?? [];
         $_SESSION['_errors'] = $_SESSION['_errors_next'] ?? [];
         unset($_SESSION['_old_next'], $_SESSION['_errors_next']);
+    }
+
+    /** Hours of inactivity before a login without "Keep me logged in" ends. */
+    public static function idleHours(): int
+    {
+        return max(1, (int) config('security.session_hours', 24));
+    }
+
+    /** Send cookies only over HTTPS when the site runs on HTTPS. */
+    public static function secure(): bool
+    {
+        return (bool) config('security.secure_cookies', true)
+            && ((($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off')
+                || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     }
 
     public static function get(string $key, mixed $default = null): mixed

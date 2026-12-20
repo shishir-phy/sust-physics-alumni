@@ -9,6 +9,11 @@
             <label>Password
                 <input type="password" name="password" required autocomplete="current-password">
             </label>
+            <label class="check">
+                <input type="checkbox" name="remember" value="1" checked>
+                Keep me logged in on this device
+            </label>
+            <p class="small muted remember-note">Untick this on a shared or public computer.</p>
             <button type="submit" class="btn btn-accent btn-block">Log in</button>
             <p class="small center"><a href="<?= url('/forgot-password') ?>">Forgot your password?</a></p>
             <hr>

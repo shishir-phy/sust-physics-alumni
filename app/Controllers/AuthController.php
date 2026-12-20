@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\DB;
 use App\Core\Mailer;
+use App\Core\Remember;
 use App\Core\Session;
 use App\Core\Token;
 use App\Core\Validator;
@@ -182,7 +183,7 @@ final class AuthController
             DB::update('users', ['password_hash' => $user['password_hash']], 'id = :id', ['id' => $user['id']]);
         }
         Auth::clearFailures($email);
-        Auth::login($user);
+        Auth::login($user, !empty($_POST['remember']));
 
         $intended = Session::get('_intended');
         Session::forget('_intended');
@@ -249,6 +250,7 @@ final class AuthController
             [password_hash((string) $_POST['password'], PASSWORD_DEFAULT), $userId]
         );
         Auth::clearFailures((string) $user['email']);
+        Remember::forgetAll($userId); // a reset ends every "Keep me logged in" device
         flash('success', 'Your password has been changed. You can log in now.');
         redirect('/login');
     }

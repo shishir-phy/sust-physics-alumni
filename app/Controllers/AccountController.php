@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Auth;
+use App\Core\Remember;
 use App\Core\DB;
 use App\Core\Session;
 use App\Core\Upload;
@@ -113,6 +114,7 @@ final class AccountController
         $hash = password_hash((string) $_POST['password'], PASSWORD_DEFAULT);
         DB::update('users', ['password_hash' => $hash, 'updated_at' => now()], 'id = :id', ['id' => $u['id']]);
         Auth::refreshFingerprint($hash);
+        Remember::forgetAll((int) $u['id'], true); // keep this browser, end the others
         flash('success', 'Your password has been changed. Any other devices were logged out.');
         redirect('/account');
     }
