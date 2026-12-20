@@ -44,6 +44,7 @@ return [
     ],
 
     'uploads' => [
-        'max_bytes' => 3 * 1024 * 1024, // 3 MB
+        'max_bytes' => 3 * 1024 * 1024, // 3 MB (images)
+        'pdf_max_bytes' => 10 * 1024 * 1024, // 10 MB (PDF attachments)
     ],
 ];

@@ -20,6 +20,7 @@
             </dl>
         </div>
         <div class="prose"><?= format_text($job['description']) ?></div>
+        <?php App\Core\View::partial('attachments', ['items' => $attachments ?? []]); ?>
         <?php if ((int) $job['posted_by'] === App\Core\Auth::id() || can_manage()): ?>
             <hr>
             <div class="btn-row">

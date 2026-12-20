@@ -1346,3 +1346,24 @@ html.profile-pop-open { overflow: hidden; }
     .profile-card-details { grid-template-columns: 1fr; }
     @keyframes profile-sheet-in { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
 }
+
+/* ---- PDF attachments (news, events, jobs, Community feed) ---- */
+.attachments { margin: 1.5rem 0; }
+.attachments-title { font-size: 1.05rem; margin: 0 0 .6rem; }
+.attachment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+main .attachment-list li { text-align: left; }
+.attachment { display: flex; align-items: center; gap: .5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: .2rem .4rem .2rem .2rem; }
+.attachment-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: .7rem; padding: .5rem .6rem; color: var(--ink); text-decoration: none; border-radius: calc(var(--radius) - 2px); }
+.attachment-open:hover { background: var(--bg-alt); }
+.attachment-icon { flex: none; color: var(--danger); }
+.attachment-text { min-width: 0; display: flex; flex-direction: column; }
+.attachment-name { font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
+.attachment-meta { font-size: .82rem; color: var(--muted); }
+.attachment-download { flex: none; display: inline-flex; padding: .5rem; border-radius: 8px; color: var(--muted); }
+.attachment-download:hover { background: var(--bg-alt); color: var(--accent); }
+.attachment .check { margin: 0 .4rem 0 0; white-space: nowrap; }
+.attachments-compact { margin: .75rem 0; }
+.attachments-edit { margin: .5rem 0 1rem; }
+.attachments-edit .attachment-list { margin-bottom: .75rem; }
+.composer-files { list-style: none; margin: .6rem 0 0; padding: 0; font-size: .9rem; color: var(--muted); }
+.composer-files li { padding: .15rem 0; overflow-wrap: anywhere; }

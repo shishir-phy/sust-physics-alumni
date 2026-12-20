@@ -96,6 +96,16 @@ function member_link(int|string|null $userId, ?string $name, string $class = '')
     return '<a href="' . e($href) . '" class="member-link' . ($class !== '' ? ' ' . e($class) : '') . '" data-member="' . $id . '">' . e($name) . '</a>';
 }
 
+/** A php.ini size such as "8M" or "1G" in bytes (0 = no limit / unknown). */
+function ini_bytes(string $value): int
+{
+    $value = trim($value);
+    if ($value === '' || !preg_match('/^(\d+)\s*([kmg]?)/i', $value, $m)) {
+        return 0;
+    }
+    return (int) $m[1] * match (strtolower($m[2])) { 'g' => 1073741824, 'm' => 1048576, 'k' => 1024, default => 1 };
+}
+
 function is_admin(): bool
 {
     return Auth::hasRole('admin');
@@ -318,6 +328,9 @@ function icon(string $name, int $size = 18, string $class = '', string $label = 
         'award'     => '<circle cx="12" cy="8" r="5"/><path d="M8.5 12.5L7 21l5-3 5 3-1.5-8.5"/>',
         'image'     => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
         'settings'  => '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+        'file-pdf'  => '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+        'download'  => '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+        'paperclip' => '<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',
         'external'  => '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     ];
     if (!isset($paths[$name])) {

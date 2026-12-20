@@ -489,6 +489,22 @@ CREATE TABLE IF NOT EXISTS home_slides (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------
+-- PDF attachments (news, events, jobs, feed posts); files in storage/attachments
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS attachments (
+    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    owner_type    ENUM('news','event','job','post') NOT NULL COMMENT 'post = Community feed post',
+    owner_id      INT UNSIGNED NOT NULL,
+    path          VARCHAR(255) NOT NULL COMMENT 'relative to storage/attachments',
+    original_name VARCHAR(190) NOT NULL,
+    size_bytes    INT UNSIGNED NOT NULL DEFAULT 0,
+    uploaded_by   INT UNSIGNED NULL,
+    sort_order    SMALLINT NOT NULL DEFAULT 0,
+    created_at    DATETIME NOT NULL,
+    KEY idx_attachments_owner (owner_type, owner_id, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------
 -- Site settings (fees, contact details, etc.)
 -- ---------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS settings (

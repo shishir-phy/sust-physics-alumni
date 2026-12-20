@@ -37,6 +37,7 @@ $guestsText = function (int $a, int $c, int $s = 0): string {
 <section class="section">
     <div class="container event-layout">
         <div class="prose prose-justify"><?= markdown($event['description']) ?></div>
+        <?php App\Core\View::partial('attachments', ['items' => $attachments ?? []]); ?>
         <aside>
             <div class="card">
                 <dl class="details details-stacked">

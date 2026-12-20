@@ -57,6 +57,7 @@ Run the files in `database/migrations/` you haven't run yet, in order, in phpMyA
 - `010_committees.sql`: executive committees with terms (current, past, being prepared), an editable list of posts and mid-term changes. Existing committee entries are moved over.
 - `011_advisers.sql`: advisers as their own standing list, separate from committees.
 - `013_membership_emails.sql`: remembers which subscription status each member was last emailed about. Then set up the hourly cron job (see **Membership emails** below).
+- `014_attachments.sql`: PDF attachments on news, events, job posts and Community posts. Files are kept in `storage/attachments/` (outside the web root; make it writable) and served through `/attachments/{id}` with the same access rules as the page they belong to. The size limit is `uploads.pdf_max_bytes` (default 10 MB), capped by PHP's `upload_max_filesize`.
 
 After step 3, also make `storage/receipts/` writable (permissions 755, owned by your cPanel user).
 

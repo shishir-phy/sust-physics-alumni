@@ -34,5 +34,6 @@ $action = $item['id'] ? url('/admin/news/' . $item['id']) : url('/admin/news');
         <div class="photo-row"><img src="<?= e(url('uploads/' . $item['cover_image'])) ?>" alt="" class="thumb">
             <label class="check"><input type="checkbox" name="remove_cover" value="1"> Remove cover image</label></div>
     <?php endif; ?>
+    <?php App\Core\View::partial('attachments-edit', ['items' => $attachments ?? []]); ?>
     <div class="form-actions"><button class="btn btn-accent" type="submit">Save</button><a href="<?= url('/admin/news') ?>">Cancel</a></div>
 </form>

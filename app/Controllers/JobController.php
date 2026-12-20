@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Attachments;
 use App\Core\Auth;
 use App\Core\DB;
 use App\Core\Mailer;
@@ -42,7 +43,7 @@ final class JobController
         if ($job['status'] !== 'approved' && (int) $job['posted_by'] !== Auth::id() && !can_manage()) {
             abort(404);
         }
-        view('jobs/show', ['title' => $job['title'], 'job' => $job]);
+        view('jobs/show', ['title' => $job['title'], 'job' => $job, 'attachments' => Attachments::for('job', (int) $job['id'])]);
     }
 
     public function mine(): void
@@ -62,7 +63,7 @@ final class JobController
     public function edit(string $id): void
     {
         $job = $this->ownedOrManaged((int) $id);
-        view('jobs/form', ['title' => 'Edit job post', 'job' => $job]);
+        view('jobs/form', ['title' => 'Edit job post', 'job' => $job, 'attachments' => Attachments::for('job', (int) $job['id'])]);
     }
 
     public function store(): void
@@ -111,6 +112,15 @@ final class JobController
         if (trim((string) ($data['apply_url'] ?? '')) === '' && trim((string) ($data['apply_email'] ?? '')) === '') {
             $v->addError('apply_url', 'Give an application link or an email address.');
         }
+        // PDF attachments (job circular, full description...).
+        $removeIds = (array) ($data['delete_attachment'] ?? []);
+        $pdfs = [];
+        if (!$v->fails()) {
+            [$pdfs, $pdfErrors] = Attachments::fromRequest('attachments', Attachments::keptCount('job', $existing ? (int) $existing['id'] : null, $removeIds));
+            if ($pdfErrors) {
+                $v->addError('attachments', implode(' ', $pdfErrors));
+            }
+        }
         if ($v->fails()) {
             Session::withInput($data, $v->errors());
             flash('error', 'Please fix the highlighted fields.');
@@ -135,8 +145,11 @@ final class JobController
                 $status = can_manage() ? $existing['status'] : 'pending';
             }
             DB::update('jobs', $row + ['status' => $status, 'updated_at' => now()], 'id = :id', ['id' => $existing['id']]);
+            Attachments::removeTicked('job', (int) $existing['id'], $removeIds);
+            Attachments::attach('job', (int) $existing['id'], $pdfs, Auth::id());
         } else {
             $id = DB::insert('jobs', $row + ['status' => $status, 'posted_by' => Auth::id(), 'created_at' => now()]);
+            Attachments::attach('job', $id, $pdfs, Auth::id());
             if ($status === 'pending') {
                 Mailer::toAdmins('Job post waiting for review: ' . $row['title'], 'admin_new_job', ['job' => $row + ['id' => $id], 'poster' => Auth::user()['full_name']]);
             }

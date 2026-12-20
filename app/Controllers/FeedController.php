@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Attachments;
 use App\Core\Auth;
 use App\Core\DB;
 use App\Core\Feed;
@@ -83,8 +84,12 @@ final class FeedController
         if (count($files) > Feed::MAX_IMAGES) {
             $this->fail('You can add up to ' . Feed::MAX_IMAGES . ' pictures to a post.');
         }
-        if ($body === '' && !$files && !$poll) {
-            $this->fail('Write something, add a picture or create a poll.');
+        $pdfCount = count(Upload::files('attachments'));
+        if ($pdfCount > Feed::MAX_PDFS) {
+            $this->fail('You can attach up to ' . Feed::MAX_PDFS . ' PDF files to a post.');
+        }
+        if ($body === '' && !$files && !$poll && !$pdfCount) {
+            $this->fail('Write something, add a picture or a PDF, or create a poll.');
         }
 
         // Store pictures first, so a bad file stops the post before anything is saved.
@@ -98,6 +103,13 @@ final class FeedController
                 Upload::delete($s[0]);
             }
             $this->fail($ex->getMessage());
+        }
+        [$pdfs, $pdfErrors] = Attachments::fromRequest('attachments');
+        if ($pdfErrors) {
+            foreach ($stored as $s) {
+                Upload::delete($s[0]);
+            }
+            $this->fail(implode(' ', $pdfErrors));
         }
 
         $link = null;
@@ -118,6 +130,7 @@ final class FeedController
         foreach ($stored as $i => [$path, $w, $h]) {
             DB::insert('feed_images', ['post_id' => $postId, 'path' => $path, 'width' => $w, 'height' => $h, 'sort_order' => $i]);
         }
+        Attachments::attach('post', $postId, $pdfs, (int) $user['id']);
         if ($poll) {
             $pollId = DB::insert('feed_polls', ['post_id' => $postId, 'question' => $poll['question'], 'multiple' => $poll['multiple'], 'closes_at' => $poll['closes_at']]);
             foreach ($poll['options'] as $i => $label) {

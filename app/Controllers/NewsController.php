@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Attachments;
 use App\Core\Auth;
 use App\Core\DB;
 use App\Core\Session;
@@ -27,7 +28,7 @@ final class NewsController
             abort(404);
         }
         $more = DB::all("SELECT title, slug, published_at FROM news WHERE status = 'published' AND id <> ? ORDER BY published_at DESC LIMIT 4", [$item['id']]);
-        view('news/show', ['title' => $item['title'], 'item' => $item, 'more' => $more]);
+        view('news/show', ['title' => $item['title'], 'item' => $item, 'more' => $more, 'attachments' => Attachments::for('news', (int) $item['id'])]);
     }
 
     // ------------------------------------------------------------------ admin (EC + admin)
@@ -48,7 +49,7 @@ final class NewsController
     public function edit(string $id): void
     {
         $item = DB::one('SELECT * FROM news WHERE id = ?', [(int) $id]) ?? abort(404);
-        view('admin/news/form', ['title' => 'Edit post', 'item' => $item], 'layouts/admin');
+        view('admin/news/form', ['title' => 'Edit post', 'item' => $item, 'attachments' => Attachments::for('news', (int) $item['id'])], 'layouts/admin');
     }
 
     public function store(): void
@@ -65,6 +66,7 @@ final class NewsController
     {
         $item = DB::one('SELECT * FROM news WHERE id = ?', [(int) $id]) ?? abort(404);
         Upload::delete($item['cover_image']);
+        Attachments::deleteAll('news', (int) $item['id']);
         DB::query('DELETE FROM news WHERE id = ?', [$item['id']]);
         flash('success', 'Post deleted.');
         redirect('/admin/news');
@@ -87,7 +89,16 @@ final class NewsController
                 $v->addError('cover_image', $ex->getMessage());
             }
         }
+        $removeIds = (array) ($data['delete_attachment'] ?? []);
+        $pdfs = [];
+        if (!$v->fails()) {
+            [$pdfs, $pdfErrors] = Attachments::fromRequest('attachments', Attachments::keptCount('news', $existing ? (int) $existing['id'] : null, $removeIds));
+            if ($pdfErrors) {
+                $v->addError('attachments', implode(' ', $pdfErrors));
+            }
+        }
         if ($v->fails()) {
+            Upload::delete($cover);
             Session::withInput($data, $v->errors());
             flash('error', 'Please fix the highlighted fields.');
             redirect($existing ? '/admin/news/' . $existing['id'] . '/edit' : '/admin/news/new');
@@ -112,11 +123,15 @@ final class NewsController
 
         if ($existing) {
             DB::update('news', $row + ['updated_at' => now()], 'id = :id', ['id' => $existing['id']]);
-            $slug = $existing['slug'];
+            $newsId = (int) $existing['id'];
         } else {
             $slug = make_slug($row['title'], 'news');
-            DB::insert('news', $row + ['slug' => $slug, 'author_id' => Auth::id(), 'created_at' => now()]);
+            $newsId = DB::insert('news', $row + ['slug' => $slug, 'author_id' => Auth::id(), 'created_at' => now()]);
         }
+        if ($existing) {
+            Attachments::removeTicked('news', $newsId, $removeIds);
+        }
+        Attachments::attach('news', $newsId, $pdfs, Auth::id());
         flash('success', $row['status'] === 'published' ? 'Post published.' : 'Draft saved.');
         redirect('/admin/news');
     }

@@ -270,6 +270,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 previews.appendChild(img);
             });
         });
+        // PDF attachments: list the chosen files by name.
+        const pdfInput = composer.querySelector('[data-pdf-input]');
+        const pdfList = composer.querySelector('[data-pdf-list]');
+        if (pdfInput && pdfList) {
+            pdfInput.addEventListener('change', () => {
+                const max = parseInt(pdfInput.dataset.max, 10) || 3;
+                const maxMb = parseFloat(pdfInput.dataset.maxMb) || 10;
+                pdfList.innerHTML = '';
+                pdfList.hidden = true;
+                const files = Array.from(pdfInput.files);
+                if (files.length > max) {
+                    alertBox(`You can attach up to ${max} PDF files to a post.`);
+                    pdfInput.value = '';
+                    return;
+                }
+                const big = files.find((f) => f.size > maxMb * 1048576);
+                if (big) {
+                    alertBox(`${big.name} is larger than ${maxMb} MB.`);
+                    pdfInput.value = '';
+                    return;
+                }
+                files.forEach((f) => {
+                    const li = document.createElement('li');
+                    li.textContent = `📄 ${f.name} (${f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB'})`;
+                    pdfList.appendChild(li);
+                });
+                pdfList.hidden = files.length === 0;
+            });
+        }
         const pollFields = composer.querySelector('[data-poll-fields]');
         const pollFlag = composer.querySelector('[data-poll-flag]');
         composer.querySelector('[data-poll-toggle]').addEventListener('click', () => {

@@ -5,6 +5,7 @@ use App\Controllers\AccountController;
 use App\Controllers\AdminController;
 use App\Controllers\AdminPaymentController;
 use App\Controllers\AdviserController;
+use App\Controllers\AttachmentController;
 use App\Controllers\AuthController;
 use App\Controllers\CommitteeController;
 use App\Controllers\DirectoryController;
@@ -32,6 +33,8 @@ $router->get('/news', [NewsController::class, 'index']);
 $router->get('/news/{slug}', [NewsController::class, 'show']);
 $router->get('/events', [EventController::class, 'index']);
 $router->get('/events/{slug}', [EventController::class, 'show']);
+// PDF attachments; the controller applies the access rules of the news post / event / job / feed post
+$router->get('/attachments/{id}', [AttachmentController::class, 'show']);
 // Profile popup card; the controller decides how much each visitor may see
 $router->get('/people/{id}/card', [DirectoryController::class, 'card']);
 

@@ -28,6 +28,7 @@ $back = '/feed' . ($mine ? '?mine=1' : '') . ($p['page'] > 1 ? ($mine ? '&' : '?
                 <textarea name="body" rows="3" maxlength="5000" placeholder="What would you like to share, <?= e(explode(' ', $user['full_name'])[0]) ?>?" data-autogrow><?= old('body', '') ?></textarea>
             </div>
             <div class="composer-previews" data-image-previews></div>
+            <ul class="composer-files" data-pdf-list hidden></ul>
             <fieldset class="composer-poll" data-poll-fields<?= old('add_poll') ? '' : ' hidden' ?>>
                 <input type="hidden" name="add_poll" value="<?= old('add_poll') ? '1' : '' ?>" data-poll-flag>
                 <label>Poll question
@@ -53,11 +54,16 @@ $back = '/feed' . ($mine ? '?mine=1' : '') . ($p['page'] > 1 ? ($mine ? '&' : '?
                     Photos
                     <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple hidden data-image-input data-max="<?= Feed::MAX_IMAGES ?>">
                 </label>
+                <label class="composer-tool">
+                    <?= icon('file-pdf', 20) ?>
+                    PDF
+                    <input type="file" name="attachments[]" accept="application/pdf,.pdf" multiple hidden data-pdf-input data-max="<?= Feed::MAX_PDFS ?>" data-max-mb="<?= e(App\Core\Attachments::maxMb()) ?>">
+                </label>
                 <button type="button" class="composer-tool" data-poll-toggle>
                     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 13h4v8H3v-8Zm7-10h4v18h-4V3Zm7 6h4v12h-4V9Z"/></svg>
                     Poll
                 </button>
-                <span class="muted small composer-hint">Links get a preview card. Up to <?= Feed::MAX_IMAGES ?> photos.</span>
+                <span class="muted small composer-hint">Links get a preview card. Up to <?= Feed::MAX_IMAGES ?> photos and <?= Feed::MAX_PDFS ?> PDFs (<?= e(App\Core\Attachments::maxMb()) ?> MB each).</span>
                 <button class="btn btn-accent" type="submit">Post</button>
             </div>
         </form>

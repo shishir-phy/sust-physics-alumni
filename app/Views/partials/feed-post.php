@@ -58,6 +58,8 @@ $full = $full ?? false;
         </div>
     <?php endif; ?>
 
+    <?php View::partial('attachments', ['items' => $post['attachments'] ?? [], 'compact' => true]); ?>
+
     <?php if ($post['link_url'] && !$imgs && ($post['link_title'] || $post['link_description'])): ?>
         <a class="link-card" href="<?= e($post['link_url']) ?>" target="_blank" rel="noopener nofollow ugc">
             <?php if ($post['link_image']): ?><img src="<?= e(url('uploads/' . $post['link_image'])) ?>" alt="" loading="lazy"><?php endif; ?>
